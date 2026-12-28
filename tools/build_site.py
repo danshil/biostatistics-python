@@ -21,6 +21,12 @@ for path in sorted((ROOT / "labs").glob("*.ipynb")):
                "source": "# this first run downloads Python and its libraries, so it can take a minute\n%pip install -q rdata"}
     first_code = next(i for i, cell in enumerate(notebook["cells"]) if cell["cell_type"] == "code")
     notebook["cells"].insert(first_code, install)
+    # the browser version shows stray commas unless saved output is stored as single strings
+    for cell in notebook["cells"]:
+        for output in cell.get("outputs", []):
+            for values, key in [(output, "text"), *((output.get("data", {}), kind) for kind in output.get("data", {}))]:
+                if isinstance(values.get(key), list):
+                    values[key] = "".join(values[key])
     (WORK / "labs" / path.name).write_text(json.dumps(notebook), encoding="utf-8")
 
 shutil.copy(ROOT / "labs" / "labkit.py", WORK / "labs")
