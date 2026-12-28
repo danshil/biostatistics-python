@@ -1,0 +1,170 @@
+<h1 id="lab-3-0">Lab Notes: Distributions of Random Variables</h1>
+<p class="note">Chapter 3: Distributions of random variables</p>
+<a class="run" href="run/notebooks/index.html?path=3-0_lab_notes.ipynb" target="_blank" rel="noopener">Run this notebook</a>
+<details class="code"><summary>Setup code</summary><p>Run this first. <code>labkit.py</code> is in the <a href="https://github.com/danshil/biostatistics-python/tree/main/labs">labs folder</a>.</p><div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy</span><span class="w"> </span><span class="kn">import</span> <span class="n">stats</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">labkit</span><span class="w"> </span><span class="kn">import</span> <span class="n">book_rng</span><span class="p">,</span> <span class="n">load_data</span><span class="p">,</span> <span class="n">plot_style</span>
+
+<span class="n">plot_style</span><span class="p">()</span></code></pre></div></details>
+<p>A short reference for the Python used in the Chapter 3 labs.</p>
+
+
+<h3 id="lab-3-0-1">One naming pattern for every distribution</h3>
+
+
+<p>Every distribution in <code>scipy.stats</code> has the same methods.</p>
+
+
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Method</th>
+<th style="text-align: left;">Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>.pmf(k, ...)</code></td>
+<td style="text-align: left;"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mclose">)</span></span></span></span>, for a discrete distribution</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>.cdf(k, ...)</code></td>
+<td style="text-align: left;"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mclose">)</span></span></span></span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>.sf(k, ...)</code></td>
+<td style="text-align: left;"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mclose">)</span></span></span></span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>.ppf(q, ...)</code></td>
+<td style="text-align: left;">the value with area <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span></span></span></span> to its left</td>
+</tr>
+</tbody>
+</table></div>
+
+
+<p>For a discrete distribution, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mclose">)</span></span></span></span> is <code>.sf(k - 1, ...)</code>, because <code>.sf(k, ...)</code> leaves out <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> itself.</p>
+
+
+<h2 id="lab-3-0-2">Lab 1: Introduction to Random Variables</h2>
+
+
+<h3 id="lab-3-0-3">Binomial: <code>stats.binom.pmf(k, n, p)</code></h3>
+
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="nb">print</span><span class="p">(</span><span class="n">stats</span><span class="o">.</span><span class="n">binom</span><span class="o">.</span><span class="n">pmf</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mf">0.35</span><span class="p">))</span>  <span class="c1"># P(X = 5)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">stats</span><span class="o">.</span><span class="n">binom</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mf">0.35</span><span class="p">))</span>  <span class="c1"># P(X &lt;= 5)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">stats</span><span class="o">.</span><span class="n">binom</span><span class="o">.</span><span class="n">sf</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mf">0.35</span><span class="p">))</span>  <span class="c1"># P(X &gt;= 5)</span></code></pre></div><p class="outl">Output</p><pre class="out">0.15357041070820313
+0.9050659198267579
+0.24850449088144527</pre>
+
+<h2 id="lab-3-0-4">Lab 2: Normal and Poisson</h2>
+
+
+<h3 id="lab-3-0-5">Normal: <code>stats.norm.cdf(x, mean, sd)</code></h3>
+
+
+<p>Without a mean and standard deviation, the standard normal distribution is used.</p>
+
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="nb">print</span><span class="p">(</span><span class="n">stats</span><span class="o">.</span><span class="n">norm</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="mi">105</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>  <span class="c1"># P(X &lt; 105)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">stats</span><span class="o">.</span><span class="n">norm</span><span class="o">.</span><span class="n">ppf</span><span class="p">(</span><span class="mf">0.90</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span>  <span class="c1"># the 90th percentile</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">stats</span><span class="o">.</span><span class="n">norm</span><span class="o">.</span><span class="n">ppf</span><span class="p">(</span><span class="mf">0.975</span><span class="p">))</span>  <span class="c1"># the familiar 1.96</span></code></pre></div><p class="outl">Output</p><pre class="out">0.8413447460685429
+106.407757827723
+1.959963984540054</pre>
+
+<h3 id="lab-3-0-6">Poisson: <code>stats.poisson.pmf(k, rate)</code></h3>
+
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="nb">print</span><span class="p">(</span><span class="n">stats</span><span class="o">.</span><span class="n">poisson</span><span class="o">.</span><span class="n">pmf</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mf">2.5</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">stats</span><span class="o">.</span><span class="n">poisson</span><span class="o">.</span><span class="n">sf</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mf">2.5</span><span class="p">))</span></code></pre></div><p class="outl">Output</p><pre class="out">0.21376301724973648
+0.2424238668669339</pre>
+
+<h2 id="lab-3-0-7">Lab 3: Distributions Related to Bernoulli Trials</h2>
+
+
+<p>These three functions define <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span></span></span></span> differently, so check what each one counts.</p>
+
+
+<div class="scroll"><table>
+
+<thead>
+<tr class="header">
+<th style="text-align: left;">Distribution</th>
+<th style="text-align: left;">What the first argument counts</th>
+<th style="text-align: left;">Call</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Geometric</td>
+<td style="text-align: left;">trials, including the success</td>
+<td style="text-align: left;"><code>stats.geom.pmf(k, p)</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Negative binomial</td>
+<td style="text-align: left;"><strong>failures</strong> before the <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span>th success</td>
+<td style="text-align: left;"><code>stats.nbinom.pmf(k - r, r, p)</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Hypergeometric</td>
+<td style="text-align: left;">successes in the sample</td>
+<td style="text-align: left;"><code>stats.hypergeom.pmf(k, N, m, n)</code></td>
+</tr>
+</tbody>
+</table></div>
+
+
+<p>The hypergeometric arguments are the population size <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span>, the number of successes in the population <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span>, and the sample size <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span>.</p>
+
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="nb">print</span><span class="p">(</span><span class="n">stats</span><span class="o">.</span><span class="n">geom</span><span class="o">.</span><span class="n">pmf</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mf">0.35</span><span class="p">))</span>  <span class="c1"># first success on the 5th trial</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">stats</span><span class="o">.</span><span class="n">nbinom</span><span class="o">.</span><span class="n">pmf</span><span class="p">(</span><span class="mi">5</span> <span class="o">-</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">))</span>  <span class="c1"># 4th success on the 5th trial</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">stats</span><span class="o">.</span><span class="n">hypergeom</span><span class="o">.</span><span class="n">pmf</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">8</span><span class="p">))</span>  <span class="c1"># 5 successes in a sample of 8</span></code></pre></div><p class="outl">Output</p><pre class="out">0.06247718750000001
+0.32768000000000014
+0.10601206573746619</pre>
+
+<h3 id="lab-3-0-8"><code>if</code> and <code>else</code></h3>
+
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="n">x</span> <span class="o">=</span> <span class="mi">7</span>
+
+<span class="k">if</span> <span class="n">x</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"even"</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"odd"</span><span class="p">)</span></code></pre></div><p class="outl">Output</p><pre class="out">odd</pre>
+
+<h3 id="lab-3-0-9"><code>while</code> loops</h3>
+
+
+<p>A <code>for</code> loop runs a set number of times. A <code>while</code> loop runs until its condition becomes false. <code>while True</code> runs until it reaches <code>break</code>.</p>
+
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="n">rng</span> <span class="o">=</span> <span class="n">book_rng</span><span class="p">(</span><span class="mi">2018</span><span class="p">)</span>
+<span class="n">trials</span> <span class="o">=</span> <span class="mi">0</span>
+
+<span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+    <span class="n">trials</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">if</span> <span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">p</span><span class="o">=</span><span class="p">[</span><span class="mf">0.8</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">])</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">break</span>
+
+<span class="n">trials</span></code></pre></div><p class="outl">Output</p><pre class="out">9</pre>
+
+<h2 id="lab-3-0-10">Lab 4: Pairs of Random Variables</h2>
+
+
+<p>Store a joint distribution as a table, with one row per value of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span></span></span></span>. Row sums give the marginal distribution of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span></span></span></span>, and column sums give that of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">Y</span></span></span></span>.</p>
+
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="n">joint</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([[</span><span class="mf">0.10</span><span class="p">,</span> <span class="mf">0.00</span><span class="p">,</span> <span class="mf">0.35</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.00</span><span class="p">,</span> <span class="mf">0.10</span><span class="p">,</span> <span class="mf">0.10</span><span class="p">],</span> <span class="p">[</span><span class="mf">0.15</span><span class="p">,</span> <span class="mf">0.10</span><span class="p">,</span> <span class="mf">0.10</span><span class="p">]],</span>
+                     <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">joint</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>  <span class="c1"># marginal distribution of X</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">joint</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span>  <span class="c1"># marginal distribution of Y</span></code></pre></div><p class="outl">Output</p><pre class="out">-1    0.45
+ 0    0.20
+ 1    0.35
+dtype: float64
+-1    0.25
+ 0    0.20
+ 1    0.55
+dtype: float64</pre>
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="n">p_x</span> <span class="o">=</span> <span class="n">joint</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">mean_x</span> <span class="o">=</span> <span class="p">(</span><span class="n">p_x</span><span class="o">.</span><span class="n">index</span> <span class="o">*</span> <span class="n">p_x</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+<span class="n">var_x</span> <span class="o">=</span> <span class="p">((</span><span class="n">p_x</span><span class="o">.</span><span class="n">index</span> <span class="o">-</span> <span class="n">mean_x</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">p_x</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">mean_x</span><span class="p">,</span> <span class="n">var_x</span><span class="p">)</span></code></pre></div><p class="outl">Output</p><pre class="out">-0.09999999999999998 0.79</pre>

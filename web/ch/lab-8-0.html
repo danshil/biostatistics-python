@@ -1,0 +1,126 @@
+<h1 id="lab-8-0">Lab Notes: Inference for Categorical Data</h1>
+<p class="note">Chapter 8: Inference for categorical data</p>
+<a class="run" href="run/notebooks/index.html?path=8-0_lab_notes.ipynb" target="_blank" rel="noopener">Run this notebook</a>
+<details class="code"><summary>Setup code</summary><p>Run this first. <code>labkit.py</code> is in the <a href="https://github.com/danshil/biostatistics-python/tree/main/labs">labs folder</a>.</p><div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">statsmodels.api</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sm</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy</span><span class="w"> </span><span class="kn">import</span> <span class="n">stats</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">labkit</span><span class="w"> </span><span class="kn">import</span> <span class="n">book_rng</span><span class="p">,</span> <span class="n">load_data</span><span class="p">,</span> <span class="n">plot_style</span><span class="p">,</span> <span class="n">prop_test</span>
+
+<span class="n">plot_style</span><span class="p">()</span></code></pre></div></details>
+<p>A short reference for the Python used in the Chapter 8 labs.</p>
+
+
+<h2 id="lab-8-0-1">Lab 1: Binomial Proportions</h2>
+
+
+<h3 id="lab-8-0-2">Normal approximation: <code>prop_test()</code></h3>
+
+
+<p>SciPy has no direct equivalent of the test used in the book, so <code>labkit.py</code> provides <code>prop_test()</code>. It includes the same continuity correction.</p>
+
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="n">prop_test</span><span class="p">(</span><span class="mi">80</span><span class="p">,</span> <span class="mi">120</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="mf">0.60</span><span class="p">)</span>  <span class="c1"># one group: 80 of 120, against p = 0.60</span></code></pre></div><p class="outl">Output</p><pre class="out">PropTest(estimate=(0.6666666666666666,), statistic=1.953125, pvalue=0.1622504998472278, ci=(0.5740261814168216, 0.7484655704237716))</pre>
+
+<p>For two groups, pass the successes, then the group sizes. The interval is for the first proportion minus the second.</p>
+
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="n">prop_test</span><span class="p">([</span><span class="mi">500</span><span class="p">,</span> <span class="mi">505</span><span class="p">],</span> <span class="p">[</span><span class="mi">44925</span><span class="p">,</span> <span class="mi">44910</span><span class="p">])</span></code></pre></div><p class="outl">Output</p><pre class="out">PropTest(estimate=(0.011129660545353366, 0.011244711645513248), statistic=0.01747974910755361, pvalue=0.8948173990038597, ci=(-0.0015128531129794064, 0.0012827509126596428))</pre>
+
+<h3 id="lab-8-0-3">Exact test: <code>stats.binomtest()</code></h3>
+
+
+<p>Use this when the expected counts are too small for the normal approximation.</p>
+
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="n">result</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">binomtest</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">62</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="mf">0.10</span><span class="p">,</span> <span class="n">alternative</span><span class="o">=</span><span class="s2">"less"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">pvalue</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">stats</span><span class="o">.</span><span class="n">binomtest</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">62</span><span class="p">)</span><span class="o">.</span><span class="n">proportion_ci</span><span class="p">(</span><span class="mf">0.95</span><span class="p">))</span></code></pre></div><p class="outl">Output</p><pre class="out">0.12097872674646175
+ConfidenceInterval(low=np.float64(0.010091946310975767), high=np.float64(0.13496194771506995))</pre>
+
+<h2 id="lab-8-0-4">Lab 2: Two-Way Tables</h2>
+
+
+<h3 id="lab-8-0-5">Entering a table</h3>
+
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="n">table</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([[</span><span class="mi">13</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span> <span class="p">[</span><span class="mi">4</span><span class="p">,</span> <span class="mi">9</span><span class="p">]],</span> <span class="n">index</span><span class="o">=</span><span class="p">[</span><span class="s2">"Fecal Infusion"</span><span class="p">,</span> <span class="s2">"Vancomycin"</span><span class="p">],</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"Cured"</span><span class="p">,</span> <span class="s2">"Uncured"</span><span class="p">])</span>
+<span class="n">table</span></code></pre></div><p class="outl">Output</p><div class="scroll df"><table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>Cured</th>
+      <th>Uncured</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Fecal Infusion</th>
+      <td>13</td>
+      <td>3</td>
+    </tr>
+    <tr>
+      <th>Vancomycin</th>
+      <td>4</td>
+      <td>9</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>To count from data instead, use <code>pd.crosstab()</code>.</p>
+
+
+<h3 id="lab-8-0-6">Chi-square test</h3>
+
+
+<p><code>.expected_freq</code> contains the expected counts. A table with two rows and two columns gets a continuity correction, which <code>correction=False</code> turns off.</p>
+
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="n">result</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">chi2_contingency</span><span class="p">(</span><span class="n">table</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">statistic</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">pvalue</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">dof</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">expected_freq</span><span class="p">)</span></code></pre></div><p class="outl">Output</p><pre class="out">5.597597332202112 0.017985126152536605 1
+[[9.37931034 6.62068966]
+ [7.62068966 5.37931034]]</pre>
+
+<p>A residual shows which cells differ most from what was expected:</p>
+
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="p">(</span><span class="n">table</span> <span class="o">-</span> <span class="n">result</span><span class="o">.</span><span class="n">expected_freq</span><span class="p">)</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">expected_freq</span><span class="p">)</span></code></pre></div><p class="outl">Output</p><div class="scroll df"><table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>Cured</th>
+      <th>Uncured</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Fecal Infusion</th>
+      <td>1.182241</td>
+      <td>-1.407148</td>
+    </tr>
+    <tr>
+      <th>Vancomycin</th>
+      <td>-1.311578</td>
+      <td>1.561090</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p><code>stats.chi2.sf(statistic, df)</code> gives the <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span>-value for a statistic calculated by hand.</p>
+
+
+<h3 id="lab-8-0-7">Fisher’s exact test</h3>
+
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="nb">print</span><span class="p">(</span><span class="n">stats</span><span class="o">.</span><span class="n">fisher_exact</span><span class="p">(</span><span class="n">table</span><span class="p">)</span><span class="o">.</span><span class="n">pvalue</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">stats</span><span class="o">.</span><span class="n">fisher_exact</span><span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="n">alternative</span><span class="o">=</span><span class="s2">"greater"</span><span class="p">)</span><span class="o">.</span><span class="n">pvalue</span><span class="p">)</span></code></pre></div><p class="outl">Output</p><pre class="out">0.009530322558019238
+0.008401062626581447</pre>
+
+<p>SciPy reports the odds ratio calculated from the table, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">13</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">9</span><span class="mclose">)</span><span class="mord">/</span><span class="mopen">(</span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">4</span><span class="mclose">)</span></span></span></span>. R reports a slightly different conditional estimate, but the <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span>-values agree.</p>
+
+
+<h3 id="lab-8-0-8">Relative risk and odds ratio</h3>
+
+
+<p><code>Table2x2</code> puts the exposed group in the first row and the outcome of interest in the first column.</p>
+
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="n">two_way</span> <span class="o">=</span> <span class="n">sm</span><span class="o">.</span><span class="n">stats</span><span class="o">.</span><span class="n">Table2x2</span><span class="p">(</span><span class="n">table</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">two_way</span><span class="o">.</span><span class="n">riskratio</span><span class="p">,</span> <span class="n">two_way</span><span class="o">.</span><span class="n">riskratio_confint</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">two_way</span><span class="o">.</span><span class="n">oddsratio</span><span class="p">,</span> <span class="n">two_way</span><span class="o">.</span><span class="n">oddsratio_confint</span><span class="p">())</span></code></pre></div><p class="outl">Output</p><pre class="out">2.640625 (np.float64(1.1301228357345823), np.float64(6.170037601348529))
+9.75 (np.float64(1.743473360243878), np.float64(54.524779195193815))</pre>

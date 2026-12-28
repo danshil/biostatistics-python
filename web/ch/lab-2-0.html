@@ -1,0 +1,156 @@
+<h1 id="lab-2-0">Lab Notes: Probability</h1>
+<p class="note">Chapter 2: Probability</p>
+<a class="run" href="run/notebooks/index.html?path=2-0_lab_notes.ipynb" target="_blank" rel="noopener">Run this notebook</a>
+<details class="code"><summary>Setup code</summary><p>Run this first. <code>labkit.py</code> is in the <a href="https://github.com/danshil/biostatistics-python/tree/main/labs">labs folder</a>.</p><div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy</span><span class="w"> </span><span class="kn">import</span> <span class="n">stats</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">labkit</span><span class="w"> </span><span class="kn">import</span> <span class="n">book_rng</span><span class="p">,</span> <span class="n">load_data</span><span class="p">,</span> <span class="n">plot_style</span>
+
+<span class="n">plot_style</span><span class="p">()</span></code></pre></div></details>
+<p>A short reference for the Python used in the Chapter 2 labs.</p>
+
+
+<h2 id="lab-2-0-1">Lab 1: Introduction to Probability</h2>
+
+
+<h3 id="lab-2-0-2">Random sampling</h3>
+
+
+<p><code>rng.choice()</code> takes the values to choose from, how many to draw, and the probability of each value.</p>
+
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="n">rng</span> <span class="o">=</span> <span class="n">book_rng</span><span class="p">(</span><span class="mi">2018</span><span class="p">)</span>
+<span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">size</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="p">[</span><span class="mf">0.4</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">])</span></code></pre></div><p class="outl">Output</p><pre class="out">array([1, 1, 1, 1, 1, 1, 0, 1, 0, 1])</pre>
+
+<ul>
+<li>Without <code>p</code>, every value is equally likely.</li>
+<li>Sampling is with replacement by default. Use <code>replace=False</code> to draw each value at most once.</li>
+<li>Without <code>size</code>, the result is a single value rather than an array.</li>
+</ul>
+
+
+<h3 id="lab-2-0-3">Counting outcomes</h3>
+
+
+<p>If successes are recorded as 1, the sum counts them. For other values, test for the one you want first.</p>
+
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="n">coins</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">([</span><span class="s2">"H"</span><span class="p">,</span> <span class="s2">"T"</span><span class="p">],</span> <span class="n">size</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+<span class="p">(</span><span class="n">coins</span> <span class="o">==</span> <span class="s2">"H"</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span></code></pre></div><p class="outl">Output</p><pre class="out">np.int64(3)</pre>
+
+<h3 id="lab-2-0-4"><code>for</code> loops</h3>
+
+
+<p>A simulation usually has four parts: set the parameters, create an empty array for the results, set the seed, then loop.</p>
+
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="c1"># define parameters</span>
+<span class="n">number_tosses</span> <span class="o">=</span> <span class="mi">5</span>
+<span class="n">replicates</span> <span class="o">=</span> <span class="mi">1000</span>
+
+<span class="c1"># create an empty array to store results</span>
+<span class="n">heads</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">replicates</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
+
+<span class="c1"># set the seed</span>
+<span class="n">rng</span> <span class="o">=</span> <span class="n">book_rng</span><span class="p">(</span><span class="mi">2018</span><span class="p">)</span>
+
+<span class="c1"># simulate the tosses</span>
+<span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">replicates</span><span class="p">):</span>
+    <span class="n">heads</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">size</span><span class="o">=</span><span class="n">number_tosses</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+
+<span class="c1"># view the results</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">heads</span><span class="p">)</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span><span class="o">.</span><span class="n">sort_index</span><span class="p">()</span></code></pre></div><p class="outl">Output</p><pre class="out">0     22
+1    170
+2    295
+3    300
+4    178
+5     35
+Name: count, dtype: int64</pre>
+
+<p><code>range(replicates)</code> counts from 0 to <code>replicates - 1</code>, which matches the array’s positions.</p>
+
+
+<p>For a large simulation, it is much faster to draw everything at once. NumPy’s own generator can fill a table, with one row per replicate:</p>
+
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="n">fast</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">2018</span><span class="p">)</span>
+<span class="n">heads</span> <span class="o">=</span> <span class="n">fast</span><span class="o">.</span><span class="n">choice</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">size</span><span class="o">=</span><span class="p">(</span><span class="mi">100_000</span><span class="p">,</span> <span class="n">number_tosses</span><span class="p">))</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="p">(</span><span class="n">heads</span> <span class="o">==</span> <span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span></code></pre></div><p class="outl">Output</p><pre class="out">np.float64(0.31031)</pre>
+
+<h2 id="lab-2-0-5">Lab 2: Conditional Probability</h2>
+
+
+<h3 id="lab-2-0-6">Repeating values</h3>
+
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="p">[</span><span class="s2">"R"</span><span class="p">]</span> <span class="o">*</span> <span class="mi">3</span> <span class="o">+</span> <span class="p">[</span><span class="s2">"W"</span><span class="p">]</span> <span class="o">*</span> <span class="mi">2</span></code></pre></div><p class="outl">Output</p><pre class="out">['R', 'R', 'R', 'W', 'W']</pre>
+
+<h3 id="lab-2-0-7"><code>if</code> statements</h3>
+
+
+<p>Join conditions with <code>and</code> and <code>or</code> when each side is a single <code>True</code> or <code>False</code>. Use <code>&amp;</code> and <code>|</code> when each side is an array.</p>
+
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="n">draw</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="s2">"R"</span><span class="p">,</span> <span class="s2">"W"</span><span class="p">])</span>
+
+<span class="k">if</span> <span class="n">draw</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"R"</span> <span class="ow">and</span> <span class="n">draw</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"W"</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"red, then white"</span><span class="p">)</span></code></pre></div><p class="outl">Output</p><pre class="out">red, then white</pre>
+
+<h3 id="lab-2-0-8">Simulating a population</h3>
+
+
+<p>Assign the first characteristic to everyone, then loop to assign the second one, using a probability that depends on the first.</p>
+
+
+<p><code>np.where(condition, a, b)</code> chooses between two values for each element, so the loop can be left out. The names here are the ones used in Question 3 of the lab.</p>
+
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">2018</span><span class="p">)</span>
+<span class="n">sex</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">size</span><span class="o">=</span><span class="mi">10_000</span><span class="p">)</span>
+<span class="n">p_tall</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">sex</span> <span class="o">==</span> <span class="mi">1</span><span class="p">,</span> <span class="mf">0.03</span><span class="p">,</span> <span class="mf">0.20</span><span class="p">)</span>
+<span class="n">tall</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">random</span><span class="p">(</span><span class="mi">10_000</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">p_tall</span>
+
+<span class="n">pd</span><span class="o">.</span><span class="n">crosstab</span><span class="p">(</span><span class="n">sex</span><span class="p">,</span> <span class="n">tall</span><span class="p">,</span> <span class="n">rownames</span><span class="o">=</span><span class="p">[</span><span class="s2">"sex"</span><span class="p">],</span> <span class="n">colnames</span><span class="o">=</span><span class="p">[</span><span class="s2">"tall"</span><span class="p">])</span></code></pre></div><p class="outl">Output</p><div class="scroll df"><table>
+  <thead>
+    <tr>
+      <th>tall</th>
+      <th>False</th>
+      <th>True</th>
+    </tr>
+    <tr>
+      <th>sex</th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>4025</td>
+      <td>956</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>4888</td>
+      <td>131</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<p>A conditional probability restricts the denominator to one group:</p>
+
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="n">tall</span><span class="p">[</span><span class="n">sex</span> <span class="o">==</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>  <span class="c1"># P(tall | female)</span></code></pre></div><p class="outl">Output</p><pre class="out">np.float64(0.026100816895795974)</pre>
+
+<h2 id="lab-2-0-9">Lab 3: Positive Predictive Value</h2>
+
+
+<p>Name each quantity, then write the formula with the names. It is easier to check, and one change updates the result.</p>
+
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="n">prevalence</span> <span class="o">=</span> <span class="mf">0.01</span>
+<span class="n">sensitivity</span> <span class="o">=</span> <span class="mf">0.90</span>
+<span class="n">specificity</span> <span class="o">=</span> <span class="mf">0.95</span>
+
+<span class="n">ppv</span> <span class="o">=</span> <span class="n">prevalence</span> <span class="o">*</span> <span class="n">sensitivity</span> <span class="o">/</span> <span class="p">(</span><span class="n">prevalence</span> <span class="o">*</span> <span class="n">sensitivity</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">prevalence</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">specificity</span><span class="p">))</span>
+<span class="n">npv</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">prevalence</span><span class="p">)</span> <span class="o">*</span> <span class="n">specificity</span> <span class="o">/</span> <span class="p">((</span><span class="mi">1</span> <span class="o">-</span> <span class="n">prevalence</span><span class="p">)</span> <span class="o">*</span> <span class="n">specificity</span> <span class="o">+</span> <span class="n">prevalence</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">sensitivity</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">ppv</span><span class="p">,</span> <span class="n">npv</span><span class="p">)</span></code></pre></div><p class="outl">Output</p><pre class="out">0.15384615384615374 0.9989378651088688</pre>
+
+<h2 id="lab-2-0-10">Lab 4: Extended Practice</h2>
+
+
+<p>This lab has no new Python. It uses <code>rng.choice()</code>, <code>for</code>, and <code>if</code> as shown above.</p>
+

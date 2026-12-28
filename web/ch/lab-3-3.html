@@ -1,0 +1,702 @@
+<h1 id="lab-3-3">Distributions Related to Bernoulli Trials</h1>
+<p class="note">Chapter 3: Distributions of random variables. Lab 3. Topics: Geometric distribution; Negative binomial distribution; Hypergeometric distribution</p>
+<a class="run" href="run/notebooks/index.html?path=3-3_distributions_bernoulli.ipynb" target="_blank" rel="noopener">Run this notebook</a>
+<details class="code"><summary>Setup code</summary><p>Run this first. <code>labkit.py</code> is in the <a href="https://github.com/danshil/biostatistics-python/tree/main/labs">labs folder</a>.</p><div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy</span><span class="w"> </span><span class="kn">import</span> <span class="n">stats</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">labkit</span><span class="w"> </span><span class="kn">import</span> <span class="n">book_rng</span><span class="p">,</span> <span class="n">load_data</span><span class="p">,</span> <span class="n">plot_style</span>
+
+<span class="n">plot_style</span><span class="p">()</span></code></pre></div></details>
+<p>This lab discusses other distributions derived from a series of repeated Bernoulli trials: the geometric, negative binomial, and hypergeometric distributions. The simulations in this lab require additional control structures: <code>while</code> loops, including the <code>while True</code> form.</p>
+
+
+<p>The material in this lab corresponds to Section 3.5 of <em>OpenIntro Biostatistics</em>.</p>
+
+
+<h2 id="lab-3-3-1">Geometric distribution</h2>
+
+
+<p>Let <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span></span></span></span> represent the number of trials required to obtain a success in a series of independent Bernoulli trials, including the (last) successful trial. If the probability of success in one trial is <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span> and the probability of failure is <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span>, then the probability of obtaining the first success in the <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mord mathnormal mtight">h</span></span></span></span></span></span></span></span></span></span></span></span> trial is given by</p>
+
+
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.1491em;vertical-align:-0.25em;"></span><span class="mord mathnormal">p</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8991em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span><span class="mbin mtight">−</span><span class="mord mtight">1</span></span></span></span></span></span></span></span></span><span class="mord mathnormal">p</span><span class="mord">.</span></span></span></span></span></p>
+
+
+<p>For a geometric random variable, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.3262em;vertical-align:-0.4811em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8451em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">p</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.4811em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span> and <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mord mathnormal">a</span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.3783em;vertical-align:-0.4811em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8972em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight">p</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7463em;"><span style="top:-2.786em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.4461em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1</span><span class="mbin mtight">−</span><span class="mord mathnormal mtight">p</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.4811em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span>.</p>
+
+
+<p>The other convention for defining the geometric distribution models the number of failures required to obtain the first success; i.e., the number of failures until the first success. Formally, let <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">Y</span></span></span></span> be the number of failures until the first success. <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">Y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>, where <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">Y</span></span></span></span> can take on values <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">…</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mclose">}</span></span></span></span> and <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span></span></span></span> can take on values <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">…</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mclose">}</span></span></span></span>. (For reference, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.2222em;">Y</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.3783em;vertical-align:-0.4811em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8972em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">p</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.4461em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1</span><span class="mbin mtight">−</span><span class="mord mathnormal mtight">p</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.4811em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span> and <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mord mathnormal">a</span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.2222em;">Y</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.3783em;vertical-align:-0.4811em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8972em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight">p</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7463em;"><span style="top:-2.786em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.4461em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1</span><span class="mbin mtight">−</span><span class="mord mathnormal mtight">p</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.4811em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span>.)</p>
+
+
+<p>The text, the labs, and <code>scipy</code> all use the former convention, so the number of trials can be passed directly to <code>stats.geom.pmf()</code> and <code>stats.geom.cdf()</code>. Other software, including R, uses the latter.</p>
+
+
+<p>The following code shows how to calculate <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">5</span><span class="mclose">)</span></span></span></span>, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">5</span><span class="mclose">)</span></span></span></span>, and <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">5</span><span class="mclose">)</span></span></span></span> for <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∼</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">Geom</span></span><span class="mopen">(</span><span class="mord">0.35</span><span class="mclose">)</span></span></span></span>, where <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span></span></span></span> includes the successful trial.</p>
+
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="nb">print</span><span class="p">(</span><span class="n">stats</span><span class="o">.</span><span class="n">geom</span><span class="o">.</span><span class="n">pmf</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mf">0.35</span><span class="p">))</span>  <span class="c1"># P(X = 5)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">stats</span><span class="o">.</span><span class="n">geom</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mf">0.35</span><span class="p">))</span>  <span class="c1"># P(X &lt;= 5)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">stats</span><span class="o">.</span><span class="n">geom</span><span class="o">.</span><span class="n">sf</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mf">0.35</span><span class="p">))</span>  <span class="c1"># P(X &gt; 5)</span></code></pre></div><p class="outl">Output</p><pre class="out">0.06247718750000001
+0.8839709375
+0.11602906250000003</pre>
+
+<p>The following code shows how to simulate a geometric random variable for a given success probability <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span> and number of replicates.</p>
+
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="c1"># GEOMETRIC RANDOM VARIABLE SIMULATION</span>
+
+<span class="c1"># define parameters</span>
+<span class="n">p</span> <span class="o">=</span> <span class="o">...</span>
+<span class="n">replicates</span> <span class="o">=</span> <span class="o">...</span>
+
+<span class="c1"># create an empty array to store results</span>
+<span class="n">trials_for_first_success</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">replicates</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
+
+<span class="c1"># set the seed for pseudo-random sampling</span>
+<span class="n">rng</span> <span class="o">=</span> <span class="n">book_rng</span><span class="p">(</span><span class="mi">2018</span><span class="p">)</span>
+
+<span class="c1"># simulate the experiment</span>
+<span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">replicates</span><span class="p">):</span>
+    <span class="n">trial_number</span> <span class="o">=</span> <span class="mi">1</span>
+
+    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+        <span class="n">outcome_individual</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">p</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span> <span class="o">-</span> <span class="n">p</span><span class="p">,</span> <span class="n">p</span><span class="p">])</span>
+
+        <span class="k">if</span> <span class="n">outcome_individual</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">trial_number</span> <span class="o">=</span> <span class="n">trial_number</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">trials_for_first_success</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">trial_number</span>
+            <span class="k">break</span>
+
+<span class="c1"># view the results</span>
+<span class="n">trials_for_first_success</span></code></pre></div>
+<details><summary>Show code</summary><div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="c1"># GEOMETRIC RANDOM VARIABLE SIMULATION</span>
+
+<span class="c1"># define parameters</span>
+<span class="n">p</span> <span class="o">=</span> <span class="mf">0.35</span>
+<span class="n">replicates</span> <span class="o">=</span> <span class="mi">10</span>
+
+<span class="c1"># create an empty array to store results</span>
+<span class="n">trials_for_first_success</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">replicates</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
+
+<span class="c1"># set the seed for pseudo-random sampling</span>
+<span class="n">rng</span> <span class="o">=</span> <span class="n">book_rng</span><span class="p">(</span><span class="mi">2018</span><span class="p">)</span>
+
+<span class="c1"># simulate the experiment</span>
+<span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">replicates</span><span class="p">):</span>
+    <span class="n">trial_number</span> <span class="o">=</span> <span class="mi">1</span>
+
+    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+        <span class="n">outcome_individual</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">p</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span> <span class="o">-</span> <span class="n">p</span><span class="p">,</span> <span class="n">p</span><span class="p">])</span>
+
+        <span class="k">if</span> <span class="n">outcome_individual</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">trial_number</span> <span class="o">=</span> <span class="n">trial_number</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">trials_for_first_success</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">trial_number</span>
+            <span class="k">break</span>
+
+<span class="c1"># view the results</span>
+<span class="n">trials_for_first_success</span></code></pre></div><p class="outl">Output</p><pre class="out">array([9, 3, 1, 1, 1, 4, 1, 5, 3, 4])</pre></details>
+
+<p><strong>1.</strong> This question uses the scenario in Example 3.38 of the text. In the Milgram shock experiments, the probability of a person refusing to give the most severe shock is <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.35</span></span></span></span>. Suppose that participants are tested one at a time until one person refuses.</p>
+
+
+<p>Run a simulation with 10 replicates, with seed set to <code>2018</code>.</p>
+
+
+<p>There are several layers to the simulation code. The outer layer with the <code>for</code> loop replicates the experiment, just as in simulations shown in previous labs. The sampling is nested within a <code>while True</code> loop, which will run indefinitely until it encounters the <code>break</code> statement. The <code>while True</code> loop contains an <code>if-else</code> statement that contains the <code>break</code> statement.</p>
+
+
+<p><strong>a)</strong> Explain the code used to generate <code>outcome_individual</code>.</p>
+
+<details><summary>Show answer</summary>
+<p>The variable <code>outcome_individual</code> contains either a <code>0</code> or <code>1</code>, sampled with probabilities <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span> and <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span>, respectively. A <code>1</code> represents a successful trial and a <code>0</code> represents an unsuccessful trial.</p>
+</details>
+
+<p><strong>b)</strong> The <code>if-else</code> statement is closely related to the <code>if</code> statement and has the basic structure <code>if condition:</code> with statement 1 indented below, then <code>else:</code> with statement 2 indented below. If the condition is satisfied, the first statement is carried out; else, the second statement is carried out.</p>
+<p>Examine the condition in the <code>if-else</code> statement and explain how the condition specifies when statement 1 should be carried out versus statement 2. In the context of the experiment, is statement 1 or statement 2 carried out when a success occurs?</p>
+
+<details><summary>Show answer</summary>
+<p>The condition specifies that when <code>outcome_individual</code> is <code>0</code>, statement 1 should be carried out; i.e., when a failure occurs, statement 1 is carried out. Thus, when a success occurs, statement 2 is executed.</p>
+</details>
+
+<p><strong>c)</strong> The variable <code>trial_number</code> keeps track of how many trials have occurred in the current replicate. The variable is set at <code>1</code> at the beginning of the loop.</p>
+<p>Why is <code>trial_number</code> only recorded in <code>trials_for_first_success</code> (at position <code>k</code>) when <code>outcome_individual</code> is not <code>0</code>?</p>
+
+<details><summary>Show answer</summary>
+<p>If <code>outcome_individual</code> is <code>0</code>, then a success has not yet occurred in the series of trials (for a particular replicate). It is only when the success has occurred that <code>trial_number</code> reflects the number of trials required to observe a first success.</p>
+</details>
+
+<p><strong>d)</strong> Why is a <code>while True</code> loop necessary to model the geometric distribution but not the binomial distribution?</p>
+
+<details><summary>Show answer</summary>
+<p>The number of trials is not fixed with the geometric distribution, which requires the simulation to continue indefinitely until a condition is met. In binomial sampling, the number of trials is fixed.</p>
+</details>
+
+<p><strong>e)</strong> In which of these 10 replicates did the first participant to refuse to administer the most severe shock?</p>
+
+<details><summary>Show answer</summary>
+<p>In replicates 3, 4, 5, and 7, the first participant refused to administer the most severe shock.</p>
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">trials_for_first_success</span> <span class="o">==</span> <span class="mi">1</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>  <span class="c1"># add 1 because positions start at 0</span></code></pre></div><p class="outl">Output</p><pre class="out">array([3, 4, 5, 7])</pre></details>
+
+<p><strong>f)</strong> Set the number of replicates to 10,000 and re-run the simulation. What is the estimated probability that the first success occurs within the first four participants tested?</p>
+
+<details><summary>Show answer</summary>
+<p>The estimated probability that the first success occurs within the first four participants is 0.817.</p>
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="c1"># define parameters</span>
+<span class="n">p</span> <span class="o">=</span> <span class="mf">0.35</span>
+<span class="n">replicates</span> <span class="o">=</span> <span class="mi">10000</span>
+
+<span class="c1"># create an empty array to store results</span>
+<span class="n">trials_for_first_success</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">replicates</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
+
+<span class="c1"># set the seed for pseudo-random sampling</span>
+<span class="n">rng</span> <span class="o">=</span> <span class="n">book_rng</span><span class="p">(</span><span class="mi">2018</span><span class="p">)</span>
+
+<span class="c1"># simulate the experiment</span>
+<span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">replicates</span><span class="p">):</span>
+    <span class="n">trial_number</span> <span class="o">=</span> <span class="mi">1</span>
+
+    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+        <span class="n">outcome_individual</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">p</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span> <span class="o">-</span> <span class="n">p</span><span class="p">,</span> <span class="n">p</span><span class="p">])</span>
+
+        <span class="k">if</span> <span class="n">outcome_individual</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">trial_number</span> <span class="o">=</span> <span class="n">trial_number</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">trials_for_first_success</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">trial_number</span>
+            <span class="k">break</span></code></pre></div><div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="nb">print</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">trials_for_first_success</span><span class="p">)</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span><span class="o">.</span><span class="n">sort_index</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">((</span><span class="n">trials_for_first_success</span> <span class="o">&lt;=</span> <span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="n">replicates</span><span class="p">)</span></code></pre></div><p class="outl">Output</p><pre class="out">1     3438
+2     2302
+3     1502
+4      925
+5      613
+6      417
+7      291
+8      176
+9      128
+10      73
+11      51
+12      27
+13      20
+14      11
+15      10
+16       9
+17       3
+19       1
+20       1
+21       1
+23       1
+Name: count, dtype: int64
+0.8167</pre></details>
+
+<p><strong>g)</strong> Use <code>stats.geom.cdf()</code> to calculate the probability estimated in part f).</p>
+
+<details><summary>Show answer</summary>
+<p>The probability of the first success occuring within the first four participants tested is 0.821.</p>
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="n">stats</span><span class="o">.</span><span class="n">geom</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mf">0.35</span><span class="p">)</span></code></pre></div><p class="outl">Output</p><pre class="out">np.float64(0.82149375)</pre></details>
+
+<p><strong>2.</strong> When patients receive blood transfusions, it is critical that the blood type of the donor is compatible with the patients, or else an immune system response will be triggered. For example, a patient with Type O- blood can only receive Type O- blood, but a patient with Type O+ blood can receive either Type O+ blood or Type O-. Furthermore, if a blood donor and recipient are of the same ethnic background, the chance of an adverse reaction may be reduced.</p>
+
+
+<p>According to data collected from blood donors, 0.37 of white, non-Hispanic donors are Type O+ and 0.08 are Type O-. For the following questions, assume that only white, non-Hispanic donors are being tested.</p>
+
+
+<p><strong>a)</strong> On average, how many donors would need to be randomly sampled for a Type O+ donor to be identified? With what standard deviation?</p>
+
+<details><summary>Show answer</summary>
+<p>On average, 2.70 (about 3) donors would need to be randomly sampled for a Type O+ donor to be identified, with standard deviation 2.15.</p>
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="n">p</span> <span class="o">=</span> <span class="mf">0.37</span>
+
+<span class="n">mean</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">/</span> <span class="n">p</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">mean</span><span class="p">)</span>
+
+<span class="n">variance</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">p</span><span class="p">)</span> <span class="o">/</span> <span class="n">p</span><span class="o">**</span><span class="mi">2</span>
+<span class="n">sd</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">variance</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">sd</span><span class="p">)</span></code></pre></div><p class="outl">Output</p><pre class="out">2.7027027027027026
+2.1452037657280467</pre></details>
+
+<p><strong>b)</strong> What is the probability that 4 donors must be sampled to identify a Type O+ donor?</p>
+
+<details><summary>Show answer</summary>
+<p>The probability that 4 donors must be sampled to identify a Type O+ donor is 0.093.</p>
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="n">stats</span><span class="o">.</span><span class="n">geom</span><span class="o">.</span><span class="n">pmf</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mf">0.37</span><span class="p">)</span></code></pre></div><p class="outl">Output</p><pre class="out">np.float64(0.09251739)</pre></details>
+
+<p><strong>c)</strong> What is the probability that more than 4 donors must be sampled to identify a Type O+ donor?</p>
+
+<details><summary>Show answer</summary>
+<p>The probability that more than 4 donors must be sampled to identify a Type O+ donor is 0.158.</p>
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="n">stats</span><span class="o">.</span><span class="n">geom</span><span class="o">.</span><span class="n">sf</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mf">0.37</span><span class="p">)</span></code></pre></div><p class="outl">Output</p><pre class="out">np.float64(0.15752961000000001)</pre></details>
+
+<p><strong>d)</strong> What is the probability of the first Type O- donor being found within the first 4 people?</p>
+
+<details><summary>Show answer</summary>
+<p>The probability of the first Type O- donor being found within the first 4 people is 0.284.</p>
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="n">stats</span><span class="o">.</span><span class="n">geom</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mf">0.08</span><span class="p">)</span></code></pre></div><p class="outl">Output</p><pre class="out">np.float64(0.28360704)</pre></details>
+
+<p><strong>e)</strong> What is the probability that fewer than 4 donors must be tested before a Type O- donor is found?</p>
+
+<details><summary>Show answer</summary>
+<p>The probability that fewer than 4 donors must be tested before a Type O- donor is found is 0.221.</p>
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="n">stats</span><span class="o">.</span><span class="n">geom</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mf">0.08</span><span class="p">)</span></code></pre></div><p class="outl">Output</p><pre class="out">np.float64(0.22131199999999998)</pre></details>
+
+<h2 id="lab-3-3-2">Negative binomial distribution</h2>
+
+
+<p>The negative binomial distribution is a generalization of the geometric distribution. While the geometric distribution describes the probability of observing the first success on the <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mord mathnormal mtight">h</span></span></span></span></span></span></span></span></span></span></span></span> trial, the negative binomial describes the probability of observing the <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mord mathnormal mtight">h</span></span></span></span></span></span></span></span></span></span></span></span> success on the <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mord mathnormal mtight">h</span></span></span></span></span></span></span></span></span></span></span></span> trial.</p>
+
+
+<p>Let <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span></span></span></span> represent the number of trials required to obtain <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span> successes in a series of independent Bernoulli trials, including the last (successful) trial. If the probability of success in one trial is <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span> and the probability of failure is <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span>, then the probability of obtaining the <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mord mathnormal mtight">h</span></span></span></span></span></span></span></span></span></span></span></span> success in the <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mord mathnormal mtight">h</span></span></span></span></span></span></span></span></span></span></span></span> trial is given by</p>
+
+
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.4em;vertical-align:-0.95em;"></span><span class="mord"><span class="mord"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">(</span></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1</span></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7693em;"><span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">)</span></span></span></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7144em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">r</span></span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.1491em;vertical-align:-0.25em;"></span><span class="mord mathnormal">p</span><span class="mclose"><span class="mclose">)</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8991em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span><span class="mbin mtight">−</span><span class="mord mathnormal mtight" style="margin-right:0.0278em;">r</span></span></span></span></span></span></span></span></span><span class="mord">.</span></span></span></span></span></p>
+
+
+<p>For a negative binomial random variable, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.1765em;vertical-align:-0.4811em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.6954em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">p</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">r</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.4811em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span> and <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mord mathnormal">a</span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.4911em;vertical-align:-0.4811em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.01em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight">p</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7463em;"><span style="top:-2.786em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.485em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">r</span><span class="mopen mtight">(</span><span class="mord mtight">1</span><span class="mbin mtight">−</span><span class="mord mathnormal mtight">p</span><span class="mclose mtight">)</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.4811em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span>.</p>
+
+
+<p>Just as with the geometric distribution, the negative binomial is alternatively defined as the number of failures before the <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8491em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mord mathnormal mtight">h</span></span></span></span></span></span></span></span></span></span></span></span> success. Formally, let <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">Y</span></span></span></span> be the number of failures until the first success. <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">Y</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span>, where <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">Y</span></span></span></span> can take on values <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">…</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mclose">}</span></span></span></span> and <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span></span></span></span> can take on values <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">…</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mclose">}</span></span></span></span>.</p>
+
+
+<p><code>scipy</code> calculates negative binomial probabilities using the latter definition, so pass the number of failures. The following code shows how to calculate <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">5</span><span class="mclose">)</span></span></span></span>, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">5</span><span class="mclose">)</span></span></span></span>, and <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">5</span><span class="mclose">)</span></span></span></span> for <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∼</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">NB</span></span><span class="mopen">(</span><span class="mord">4</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">0.8</span><span class="mclose">)</span></span></span></span>.</p>
+
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="c1"># nbinom counts failures: 5 trials with 4 successes is 1 failure</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">stats</span><span class="o">.</span><span class="n">nbinom</span><span class="o">.</span><span class="n">pmf</span><span class="p">(</span><span class="mi">5</span> <span class="o">-</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">))</span>  <span class="c1"># P(X = 5)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">stats</span><span class="o">.</span><span class="n">nbinom</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="mi">5</span> <span class="o">-</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">))</span>  <span class="c1"># P(X &lt;= 5)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">stats</span><span class="o">.</span><span class="n">nbinom</span><span class="o">.</span><span class="n">sf</span><span class="p">(</span><span class="mi">5</span> <span class="o">-</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mf">0.8</span><span class="p">))</span>  <span class="c1"># P(X &gt; 5)</span></code></pre></div><p class="outl">Output</p><pre class="out">0.32768000000000014
+0.7372800000000002
+0.2627199999999999</pre>
+
+<p>The following code shows how to simulate a negative binomial random variable for a given success probability <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span></span></span></span>, number of successes <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span>, and number of replicates.</p>
+
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="c1"># NEGATIVE BINOMIAL RANDOM VARIABLE SIMULATION</span>
+
+<span class="c1"># define parameters</span>
+<span class="n">p</span> <span class="o">=</span> <span class="o">...</span>
+<span class="n">r</span> <span class="o">=</span> <span class="o">...</span>
+<span class="n">replicates</span> <span class="o">=</span> <span class="o">...</span>
+
+<span class="c1"># create an empty array to store results</span>
+<span class="n">trials_for_rth_success</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">replicates</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
+
+<span class="c1"># set the seed for pseudo-random sampling</span>
+<span class="n">rng</span> <span class="o">=</span> <span class="n">book_rng</span><span class="p">(</span><span class="mi">2018</span><span class="p">)</span>
+
+<span class="c1"># simulate the experiment</span>
+<span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">replicates</span><span class="p">):</span>
+    <span class="n">trial_number</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">successes</span> <span class="o">=</span> <span class="mi">0</span>
+
+    <span class="k">while</span> <span class="n">successes</span> <span class="o">&lt;</span> <span class="n">r</span><span class="p">:</span>
+        <span class="n">outcome_individual</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">p</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span> <span class="o">-</span> <span class="n">p</span><span class="p">,</span> <span class="n">p</span><span class="p">])</span>
+
+        <span class="k">if</span> <span class="n">outcome_individual</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">successes</span> <span class="o">=</span> <span class="n">successes</span> <span class="o">+</span> <span class="mi">1</span>
+
+        <span class="n">trial_number</span> <span class="o">=</span> <span class="n">trial_number</span> <span class="o">+</span> <span class="mi">1</span>
+
+    <span class="n">trials_for_rth_success</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">trial_number</span>
+
+<span class="c1"># view the results</span>
+<span class="n">trials_for_rth_success</span></code></pre></div>
+<details><summary>Show code</summary><div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="c1"># NEGATIVE BINOMIAL RANDOM VARIABLE SIMULATION</span>
+
+<span class="c1"># define parameters</span>
+<span class="n">p</span> <span class="o">=</span> <span class="mf">0.35</span>
+<span class="n">r</span> <span class="o">=</span> <span class="mi">4</span>
+<span class="n">replicates</span> <span class="o">=</span> <span class="mi">20</span>
+
+<span class="c1"># create an empty array to store results</span>
+<span class="n">trials_for_rth_success</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">replicates</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
+
+<span class="c1"># set the seed for pseudo-random sampling</span>
+<span class="n">rng</span> <span class="o">=</span> <span class="n">book_rng</span><span class="p">(</span><span class="mi">2018</span><span class="p">)</span>
+
+<span class="c1"># simulate the experiment</span>
+<span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">replicates</span><span class="p">):</span>
+    <span class="n">trial_number</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">successes</span> <span class="o">=</span> <span class="mi">0</span>
+
+    <span class="k">while</span> <span class="n">successes</span> <span class="o">&lt;</span> <span class="n">r</span><span class="p">:</span>
+        <span class="n">outcome_individual</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">p</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span> <span class="o">-</span> <span class="n">p</span><span class="p">,</span> <span class="n">p</span><span class="p">])</span>
+
+        <span class="k">if</span> <span class="n">outcome_individual</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">successes</span> <span class="o">=</span> <span class="n">successes</span> <span class="o">+</span> <span class="mi">1</span>
+
+        <span class="n">trial_number</span> <span class="o">=</span> <span class="n">trial_number</span> <span class="o">+</span> <span class="mi">1</span>
+
+    <span class="n">trials_for_rth_success</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">trial_number</span>
+
+<span class="c1"># view the results</span>
+<span class="n">trials_for_rth_success</span></code></pre></div><p class="outl">Output</p><pre class="out">array([14, 11, 16, 13, 13, 20, 12, 16, 13,  6, 14,  8, 10,  6, 11, 10,  5,
+       12, 14, 13])</pre></details>
+
+<p><strong>3.</strong> In the Milgram shock experiments, what is the probability that five participants must be tested in order to observe four participants who refuse to administer the most severe shock? In other words, what is the probability of a fourth success on the fifth trial?</p>
+
+
+<p>Run a simulation with 20 replicates, with seed set to <code>2018</code>.</p>
+<p>This simulation nests the sampling within a <code>while</code> loop, which will run until the specified condition is no longer satisfied. The <code>while</code> loop contains an <code>if</code> statement that keeps track of the number of successes that have been observed.</p>
+
+
+<p><strong>a)</strong> The variable <code>successes</code> keeps track of how many successes have occurred in the current replicate. The variable is set to <code>0</code> at the beginning of the loop.</p>
+<p>Explain what happens when the condition of the <code>if</code> statement is satisfied.</p>
+
+<details><summary>Show answer</summary>
+<p>When the condition of the <code>if</code> statement is satisfied, then <code>1</code> is added to <code>successes</code>.</p>
+</details>
+
+<p><strong>b)</strong> Is a <code>1</code> added to <code>trial_number</code> only when a success occurs?</p>
+
+<details><summary>Show answer</summary>
+<p>No, the line adding <code>1</code> to <code>trial_number</code> is outside of the <code>if</code> statement and will occur regardless of whether a success occurs.</p>
+</details>
+
+<p><strong>c)</strong> What is the condition required for the <code>while</code> loop to continue running?</p>
+
+<details><summary>Show answer</summary>
+<p>The <code>while</code> loop runs as long as <code>successes</code> is less than <code>r</code>, where <code>r</code> is specified at the beginning of the simulation.</p>
+</details>
+
+<p><strong>d)</strong> In the first of these 20 replicates, how many trials did it take to observe four successes?</p>
+
+<details><summary>Show answer</summary>
+<p>In the first of these 20 replicates, it took 14 trials to observe four successes.</p>
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="n">trials_for_rth_success</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span></code></pre></div><p class="outl">Output</p><pre class="out">np.int64(14)</pre></details>
+
+<p><strong>e)</strong> Set the number of replicates to 1,000 and re-run the simulation. What is the estimated probability that five participants must be tested in order to observe four who refuse to administer the most severe shock?</p>
+
+<details><summary>Show answer</summary>
+<p>The estimated probability that five participants must be tested in order to observe four who refuse to administer the most severe shock is 0.034.</p>
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="c1"># NEGATIVE BINOMIAL RANDOM VARIABLE SIMULATION</span>
+
+<span class="c1"># define parameters</span>
+<span class="n">p</span> <span class="o">=</span> <span class="mf">0.35</span>
+<span class="n">r</span> <span class="o">=</span> <span class="mi">4</span>
+<span class="n">replicates</span> <span class="o">=</span> <span class="mi">1000</span>
+
+<span class="c1"># create an empty array to store results</span>
+<span class="n">trials_for_rth_success</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">replicates</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
+
+<span class="c1"># set the seed for pseudo-random sampling</span>
+<span class="n">rng</span> <span class="o">=</span> <span class="n">book_rng</span><span class="p">(</span><span class="mi">2018</span><span class="p">)</span>
+
+<span class="c1"># simulate the experiment</span>
+<span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">replicates</span><span class="p">):</span>
+    <span class="n">trial_number</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">successes</span> <span class="o">=</span> <span class="mi">0</span>
+
+    <span class="k">while</span> <span class="n">successes</span> <span class="o">&lt;</span> <span class="n">r</span><span class="p">:</span>
+        <span class="n">outcome_individual</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">p</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span> <span class="o">-</span> <span class="n">p</span><span class="p">,</span> <span class="n">p</span><span class="p">])</span>
+
+        <span class="k">if</span> <span class="n">outcome_individual</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">successes</span> <span class="o">=</span> <span class="n">successes</span> <span class="o">+</span> <span class="mi">1</span>
+
+        <span class="n">trial_number</span> <span class="o">=</span> <span class="n">trial_number</span> <span class="o">+</span> <span class="mi">1</span>
+
+    <span class="n">trials_for_rth_success</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">trial_number</span>
+
+<span class="c1"># view the results</span>
+<span class="n">trials_for_rth_success</span></code></pre></div><p class="outl">Output</p><pre class="out">array([14, 11, 16, 13, 13, 20, 12, 16, 13,  6, 14,  8, 10,  6, 11, 10,  5,
+       12, 14, 13, 21, 13, 10, 12, 14, 16, 10,  7, 15,  9, 11, 11,  6,  9,
+        6, 13, 11,  5, 12,  9, 11,  7, 12,  7,  6,  5, 14, 13,  9, 11, 13,
+       14, 14,  9, 10, 16,  9,  9, 12, 15, 14,  7, 10, 11, 18,  9, 11, 22,
+        6, 10, 25,  8, 15, 14,  9, 10,  9, 19, 12,  7, 11, 16, 12, 19, 13,
+       12, 11, 12, 11,  7,  6,  9,  8, 10, 13,  4, 20, 18, 10, 13, 11, 20,
+       14, 14, 12,  6, 12, 23, 11, 15, 19, 12,  9, 12, 13, 11,  8, 22, 10,
+        6,  9, 11, 14, 12, 11,  6,  8,  9,  9,  8, 10, 13, 21,  6,  8, 16,
+       19, 16,  5, 13, 16, 13,  9,  8,  7, 13, 10,  8, 12,  9, 15, 13, 20,
+       10, 16, 15, 14, 11,  8,  7, 19, 10,  7,  6, 11,  4, 13, 10, 10,  9,
+       18,  8,  5, 12, 18, 12, 16,  6, 18, 11, 16, 14, 25,  9, 13, 15, 10,
+       14, 18,  6,  9,  9, 12,  9,  8, 12, 21,  6,  9, 10, 11, 19,  7, 12,
+       14, 13, 13, 15,  7,  7,  9, 17, 25, 27, 12,  7, 11, 19,  7, 11, 12,
+        5, 12,  5,  8, 14,  6, 12,  7,  7, 18, 11, 13, 14, 10,  5,  5, 15,
+        7, 17, 14, 12, 21,  6,  8, 10, 10,  6,  7, 15, 10, 14, 12, 21,  7,
+       20, 16, 10, 13, 14,  6, 13, 20,  9, 15,  6,  9, 16,  9, 17, 20,  9,
+       16, 14, 15, 17, 13, 10,  9, 10, 10, 14, 14, 15,  6,  6,  8,  8,  7,
+        6, 19,  9, 11, 12,  8, 11,  9, 14, 16,  6,  8, 21, 12, 23, 18, 16,
+        9, 17, 13, 18, 10,  9, 11, 12, 17, 12, 15, 15,  9,  9, 19,  7,  5,
+       11,  6, 18, 22, 10, 12,  9,  6, 12, 10, 20,  8, 11,  9, 16, 14, 14,
+       16,  7,  8, 21, 13,  8,  6, 14, 10, 15, 22, 18, 12, 11,  7, 10, 12,
+       11,  6, 17, 14,  5, 14,  9, 15,  9, 14, 21,  8,  6, 17, 13, 11, 11,
+       15, 13,  6,  6, 12, 11, 17,  9,  9, 24,  6,  9, 19,  9,  7, 13, 13,
+       14, 10, 18, 16,  5, 12, 10,  9,  6,  8,  9, 16,  7,  6, 11,  7, 21,
+       22, 19, 12, 15,  7, 13, 10, 11, 16, 11, 26, 10, 18, 13, 12, 13, 14,
+        9, 16,  7, 15, 17,  6, 18, 11, 18, 16,  8,  6, 11, 12, 18,  5,  7,
+        5, 17,  8, 11, 24, 10,  9,  8, 13, 10, 15, 13,  5,  9, 15,  9, 12,
+       12, 13,  7,  4,  7, 17,  9, 10, 10, 13, 17, 13,  8,  8,  6,  9, 14,
+       14, 13,  9,  7,  9,  6,  9,  7,  9, 15, 13, 15, 17, 11, 17, 16,  9,
+        9,  8, 12, 10, 12, 14, 22, 19,  8, 12, 14, 13, 15, 15,  6,  5,  8,
+        9, 14, 20, 14, 12, 10,  7, 16, 19, 15,  7, 13,  5,  6,  6, 11, 19,
+       12, 15, 12, 19,  5, 12,  9,  5,  7, 15, 14, 15, 20,  4,  9,  4,  8,
+       10, 29, 22, 14,  7, 12, 17, 14, 18,  8,  8, 11,  9,  7, 25, 10,  8,
+       14,  9,  8,  6, 10,  9, 18, 10, 14, 23,  8, 16,  8, 14, 14,  5, 15,
+       12, 19,  9,  8, 23, 13, 12,  7, 10, 13, 11, 14,  6, 10,  5,  5, 11,
+        7,  7, 13, 32, 12, 14, 11, 12, 15, 11,  7, 12,  9,  6,  9, 11, 12,
+       10,  7, 16, 16,  8, 10, 11, 12,  6, 10,  7, 22, 17,  9, 12, 14,  8,
+       20,  5, 18,  9,  9, 10,  8, 25,  6,  9, 12,  9, 10, 12, 14, 12, 13,
+        8, 17, 11,  9,  9,  7,  7,  6, 10,  8, 17, 17,  8,  6,  9, 16, 11,
+        9,  9,  4, 10, 14,  7,  8, 13, 18, 10, 13, 10, 12,  9,  8,  7,  5,
+        7, 18, 14, 16, 15, 12, 13,  8, 10,  9,  6,  5,  8, 13, 12, 15,  6,
+       13, 13, 25, 12, 18, 15,  8,  5, 10,  8, 15, 20,  9,  8, 11, 14, 11,
+        8, 12, 14, 13,  7,  7, 16, 13,  8, 10, 12, 12,  9,  9, 10, 15, 10,
+       12,  7, 11, 20, 13, 20, 13, 10, 15, 10,  8,  7, 16,  7,  8, 23, 19,
+       24,  7, 13, 10, 22,  7, 12, 14, 13, 18, 10, 13, 15,  9, 10, 13, 14,
+       15, 22,  8, 11, 12,  8, 15,  5, 24,  6, 10, 13, 12,  8,  8,  8,  8,
+        8, 27, 11,  8, 11, 21, 13,  6,  9, 12, 12, 11,  8,  6, 15,  7,  7,
+       10,  8, 16, 14,  9,  8,  6, 15,  9,  6, 12,  5,  9,  8, 34,  8,  6,
+       11, 11, 16,  7,  6, 10,  9,  5, 22, 10,  8,  6,  9, 19, 17,  7,  9,
+        9,  7, 12, 11,  4, 11, 17, 10, 17, 11,  6, 19, 11,  6, 10, 12,  7,
+       16, 12,  7, 12, 16, 21,  7, 14,  8, 11, 12,  6, 22,  8, 12,  7, 13,
+       11,  4, 11, 13, 12, 10, 15, 12, 10,  7, 11, 10, 12, 13, 11, 11, 29,
+       13,  9,  9, 10, 15, 11, 11, 10, 11, 11, 10, 10, 11,  8, 10,  5, 11,
+       18, 22, 10,  8, 15, 11, 11, 12, 20, 13, 11, 26,  9,  9, 13,  5, 15,
+       27, 14, 23, 12, 18,  8, 18,  9, 17, 12,  5, 13,  7, 14, 10,  8, 12,
+        5, 15, 17, 12,  6, 13,  9, 13, 16, 11, 15,  9, 14,  9,  6,  6,  9,
+       14, 14, 16,  9, 13, 22,  9,  9, 11, 14, 15,  8,  8, 13, 25, 13, 10,
+       11, 13, 17, 17,  5, 18, 13,  9, 14, 12, 10,  8,  7, 13, 27,  8,  6,
+       11,  7,  7, 10, 12, 15, 13, 10, 10,  6, 10,  7, 17,  8])</pre><div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="nb">print</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">trials_for_rth_success</span><span class="p">)</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span><span class="o">.</span><span class="n">sort_index</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">((</span><span class="n">trials_for_rth_success</span> <span class="o">==</span> <span class="mi">5</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="n">replicates</span><span class="p">)</span></code></pre></div><p class="outl">Output</p><pre class="out">4       8
+5      34
+6      66
+7      71
+8      81
+9     103
+10     89
+11     83
+12     91
+13     79
+14     65
+15     51
+16     38
+17     28
+18     27
+19     19
+20     15
+21     11
+22     14
+23      6
+24      4
+25      7
+26      2
+27      4
+29      2
+32      1
+34      1
+Name: count, dtype: int64
+0.034</pre></details>
+
+<p><strong>f)</strong> Use <code>stats.nbinom.cdf()</code> to calculate the probability estimated in part e).</p>
+
+<details><summary>Show answer</summary>
+<p>The probability estimated in part e) is 0.054.</p>
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="n">stats</span><span class="o">.</span><span class="n">nbinom</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="mi">5</span> <span class="o">-</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mf">0.35</span><span class="p">)</span></code></pre></div><p class="outl">Output</p><pre class="out">np.float64(0.05402249999999999)</pre></details>
+
+<p><strong>4.</strong> Cilantro leaves are widely used in many world cuisines. While some people enjoy it, others claim that it has a soapy, pungent aroma. A recent study conducted on participants of European ancestry identified a genetic variant that is associated with soapy-taste detection. In the initial questionnaire, 1,994 respondents out of 14,604 reported that they thought cilantro tasted like soap. Suppose that participants are randomly selected one by one.</p>
+
+
+<p><strong>a)</strong> Find the probability that the first soapy-taste detector is the fourth person selected.</p>
+
+<details><summary>Show answer</summary>
+<p>The probability that the first soapy-taste detector is the fourth person selected is 0.0879. This can be calculated using either the negative binomial distribution or the geometric, since the negative binomial simplifies to the geometric for <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>.</p>
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="nb">print</span><span class="p">(</span><span class="n">stats</span><span class="o">.</span><span class="n">nbinom</span><span class="o">.</span><span class="n">pmf</span><span class="p">(</span><span class="mi">4</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1994</span> <span class="o">/</span> <span class="mi">14604</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">stats</span><span class="o">.</span><span class="n">geom</span><span class="o">.</span><span class="n">pmf</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">1994</span> <span class="o">/</span> <span class="mi">14604</span><span class="p">))</span></code></pre></div><p class="outl">Output</p><pre class="out">0.08789883450537476
+0.08789883450537475</pre></details>
+
+<p><strong>b)</strong> Find the probability that the second soapy-taste detector is identified before ten people are tested.</p>
+
+<details><summary>Show answer</summary>
+<p>The probability that the second soapy-taste detector is identified before ten people are tested is 0.405.</p>
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="n">stats</span><span class="o">.</span><span class="n">nbinom</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="mi">10</span> <span class="o">-</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1994</span> <span class="o">/</span> <span class="mi">14604</span><span class="p">)</span></code></pre></div><p class="outl">Output</p><pre class="out">np.float64(0.40534027006620904)</pre></details>
+
+<p><strong>c)</strong> Find the probability that no more than two people out of ten are soapy-taste detectors.</p>
+
+<details><summary>Show answer</summary>
+<p>The probability that no more than two people out of ten are soapy-taste detectors is 0.854. Note that this is a binomial probability, since the number of trials is fixed.</p>
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="n">stats</span><span class="o">.</span><span class="n">binom</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">1994</span> <span class="o">/</span> <span class="mi">14604</span><span class="p">)</span></code></pre></div><p class="outl">Output</p><pre class="out">np.float64(0.8538777991971247)</pre></details>
+
+<p><strong>d)</strong> What is the probability that two soapy-taste detectors are identified from testing ten people?</p>
+
+<details><summary>Show answer</summary>
+<p>The probability that two soapy-taste detectors are identified from testing ten people is 0.259. This is also a binomial probability.</p>
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="n">stats</span><span class="o">.</span><span class="n">binom</span><span class="o">.</span><span class="n">pmf</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">1994</span> <span class="o">/</span> <span class="mi">14604</span><span class="p">)</span></code></pre></div><p class="outl">Output</p><pre class="out">np.float64(0.2592180692633339)</pre></details>
+
+<p><strong>e)</strong> Calculate the mean and standard deviation of the number of people that must be tested if the goal is to identify two soapy-taste detectors.</p>
+
+<details><summary>Show answer</summary>
+<p>The mean and standard deviation of a negative binomial random variable with <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span> and <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1994/14604</span></span></span></span> are 14.65 and 9.62, respectively.</p>
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="n">r</span> <span class="o">=</span> <span class="mi">2</span>
+<span class="n">p</span> <span class="o">=</span> <span class="mi">1994</span> <span class="o">/</span> <span class="mi">14604</span>
+
+<span class="n">mean</span> <span class="o">=</span> <span class="n">r</span> <span class="o">/</span> <span class="n">p</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">mean</span><span class="p">)</span>
+
+<span class="n">variance</span> <span class="o">=</span> <span class="p">(</span><span class="n">r</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">p</span><span class="p">))</span> <span class="o">/</span> <span class="n">p</span><span class="o">**</span><span class="mi">2</span>
+<span class="n">sd</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">variance</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">sd</span><span class="p">)</span></code></pre></div><p class="outl">Output</p><pre class="out">14.647943831494484
+9.624613520231042</pre></details>
+
+<h2 id="lab-3-3-3">Hypergeometric distribution</h2>
+
+
+<p>Let <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span></span></span></span> represent the number of successes in a series of repeated Bernoulli trials, where sampling is done without replacement. Suppose that in the population of size <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span>, there are <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span> total successes. The probability of observing exactly <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> successes in a sample of size <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> (i.e., <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> dependent trials) is given by</p>
+
+
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.878em;vertical-align:-1.1623em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.7157em;"><span style="top:-2.1877em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size1">(</span></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9223em;"><span style="top:-2.355em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span></span></span></span><span style="top:-3.144em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.109em;">N</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size1">)</span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.7933em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size1">(</span></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.7454em;"><span style="top:-2.355em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span style="top:-3.144em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">m</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size1">)</span></span></span></span><span class="mord"><span class="mord"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size1">(</span></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9223em;"><span style="top:-2.355em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span><span class="mbin mtight">−</span><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span style="top:-3.144em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.109em;">N</span><span class="mbin mtight">−</span><span class="mord mathnormal mtight">m</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.4033em;"><span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size1">)</span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.1623em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord">.</span></span></span></span></span></p>
+
+
+<p>For a hypergeometric random variable, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">n</span><span class="mord mathnormal">p</span></span></span></span> and <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.2222em;">V</span><span class="mord mathnormal">a</span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">n</span><span class="mord mathnormal">p</span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.2757em;vertical-align:-0.4033em;"></span><span class="mord mathnormal">p</span><span class="mclose">)</span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8723em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.109em;">N</span><span class="mbin mtight">−</span><span class="mord mtight">1</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.109em;">N</span><span class="mbin mtight">−</span><span class="mord mathnormal mtight">n</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.4033em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span>, where <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">m</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span>.</p>
+
+
+<p>Hypergeometric probabilities are calculated in Python with the use of <code>stats.hypergeom.pmf()</code> and <code>stats.hypergeom.cdf()</code>. The following code shows how to calculate <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">5</span><span class="mclose">)</span></span></span></span>, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">5</span><span class="mclose">)</span></span></span></span>, and <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">5</span><span class="mclose">)</span></span></span></span> for <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∼</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">HGeom</span></span><span class="mopen">(</span><span class="mord">10</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">15</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">8</span><span class="mclose">)</span></span></span></span>, where <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">10</span></span></span></span>, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">15</span></span></span></span>, and <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">8</span></span></span></span>.</p>
+
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="c1"># hypergeom takes k, then the population size, the successes in it, and the number sampled</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">stats</span><span class="o">.</span><span class="n">hypergeom</span><span class="o">.</span><span class="n">pmf</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">8</span><span class="p">))</span>  <span class="c1"># P(X = 5)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">stats</span><span class="o">.</span><span class="n">hypergeom</span><span class="o">.</span><span class="n">cdf</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">8</span><span class="p">))</span>  <span class="c1"># P(X &lt;= 5)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">stats</span><span class="o">.</span><span class="n">hypergeom</span><span class="o">.</span><span class="n">sf</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">25</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">8</span><span class="p">))</span>  <span class="c1"># P(X &gt; 5)</span></code></pre></div><p class="outl">Output</p><pre class="out">0.10601206573746619
+0.977907218639484
+0.02209278136051591</pre>
+
+<p>The following code shows how to simulate a hypergeometric random variable for a given population size <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span>, total number of successes <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span>, and sample size <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span>.</p>
+
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="c1"># HYPERGEOMETRIC RANDOM VARIABLE SIMULATION</span>
+
+<span class="c1"># define parameters</span>
+<span class="n">N</span> <span class="o">=</span> <span class="o">...</span>
+<span class="n">m</span> <span class="o">=</span> <span class="o">...</span>
+<span class="n">n</span> <span class="o">=</span> <span class="o">...</span>
+<span class="n">replicates</span> <span class="o">=</span> <span class="o">...</span>
+
+<span class="c1"># create an empty array to store results</span>
+<span class="n">outcomes</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">replicates</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
+
+<span class="c1"># set the seed for pseudo-random sampling</span>
+<span class="n">rng</span> <span class="o">=</span> <span class="n">book_rng</span><span class="p">(</span><span class="mi">2018</span><span class="p">)</span>
+
+<span class="c1"># simulate the experiment</span>
+<span class="n">population</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="n">N</span> <span class="o">-</span> <span class="n">m</span><span class="p">)</span> <span class="o">+</span> <span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">m</span>
+<span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">replicates</span><span class="p">):</span>
+    <span class="n">outcome_replicate</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">population</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">n</span><span class="p">,</span> <span class="n">replace</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">outcomes</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">outcome_replicate</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span></code></pre></div>
+<details><summary>Show code</summary><div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="c1"># HYPERGEOMETRIC RANDOM VARIABLE SIMULATION</span>
+
+<span class="c1"># define parameters</span>
+<span class="n">N</span> <span class="o">=</span> <span class="mi">450</span>
+<span class="n">m</span> <span class="o">=</span> <span class="mi">100</span>
+<span class="n">n</span> <span class="o">=</span> <span class="mi">50</span>
+<span class="n">replicates</span> <span class="o">=</span> <span class="mi">1000</span>
+
+<span class="c1"># create an empty array to store results</span>
+<span class="n">outcomes</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">replicates</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
+
+<span class="c1"># set the seed for pseudo-random sampling</span>
+<span class="n">rng</span> <span class="o">=</span> <span class="n">book_rng</span><span class="p">(</span><span class="mi">2018</span><span class="p">)</span>
+
+<span class="c1"># simulate the experiment</span>
+<span class="n">population</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="n">N</span> <span class="o">-</span> <span class="n">m</span><span class="p">)</span> <span class="o">+</span> <span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">m</span>
+<span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">replicates</span><span class="p">):</span>
+    <span class="n">outcome_replicate</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">population</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="n">n</span><span class="p">,</span> <span class="n">replace</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+    <span class="n">outcomes</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">outcome_replicate</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span></code></pre></div></details>
+
+<p><strong>5.</strong> Section 3.5.3 in <em>OI Biostat</em> introduces the capture-recapture method as an example of the hypergeometric distribution. There are <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span> deer in a population, with <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span> deer that are initially captured and marked. The hypergeometric distribution models the probability of observing <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> marked deer (i.e., recaptured deer) in a sample of size <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> .</p>
+
+
+<p>Suppose there are 450 deer in a population. Last year, 100 deer were captured and marked.</p>
+
+
+<p><strong>a)</strong> Use simulation to estimate the probability of observing more than 15 marked deer in a sample of size 50.</p>
+
+<details><summary>Show answer</summary>
+<p>The estimated probability of observing more than 15 marked deer in a sample of size 50 is 0.065.</p>
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="nb">print</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">outcomes</span><span class="p">)</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span><span class="o">.</span><span class="n">sort_index</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">((</span><span class="n">outcomes</span> <span class="o">&gt;</span> <span class="mi">15</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="n">replicates</span><span class="p">)</span></code></pre></div><p class="outl">Output</p><pre class="out">3       2
+4       4
+5      16
+6      22
+7      50
+8      80
+9     102
+10    152
+11    135
+12    136
+13    120
+14     71
+15     48
+16     37
+17     13
+18      6
+19      4
+20      1
+21      1
+Name: count, dtype: int64
+0.062</pre></details>
+
+<p><strong>b)</strong> Examine the code used to generate <code>outcome_replicate</code>. How does this differ from the code used to simulate binomial sampling?</p>
+
+<details><summary>Show answer</summary>
+<p>The <code>rng.choice()</code> command is run with <code>replace=False</code>. The sample is drawn from an array of several <code>0</code>’s and <code>1</code>’s, where there are <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span> <code>0</code>’s and <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span> <code>1</code>’s. It is not necessary to specify a probability array, since by default Python will draw from the remaining elements with equal probability.</p>
+</details>
+
+<p><strong>c)</strong> Use simulation to estimate the probability of observing more than 15 marked deer in a sample of size 50 if the deer are sampled with replacement.</p>
+
+<details><summary>Show answer</summary>
+<p>The estimated probability of observing more than 15 marked deer in a sample of size 50 if the deer are sampled with replacement is 0.073.</p>
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="c1"># define parameters</span>
+<span class="n">N</span> <span class="o">=</span> <span class="mi">450</span>
+<span class="n">m</span> <span class="o">=</span> <span class="mi">100</span>
+<span class="n">n</span> <span class="o">=</span> <span class="mi">50</span>
+<span class="n">p</span> <span class="o">=</span> <span class="n">m</span> <span class="o">/</span> <span class="n">N</span>
+<span class="n">replicates</span> <span class="o">=</span> <span class="mi">1000</span>
+
+<span class="c1"># create an empty array to store results</span>
+<span class="n">outcomes</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">replicates</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
+
+<span class="c1"># set the seed for pseudo-random sampling</span>
+<span class="n">rng</span> <span class="o">=</span> <span class="n">book_rng</span><span class="p">(</span><span class="mi">2018</span><span class="p">)</span>
+
+<span class="c1"># simulate the experiment, sampling with replacement</span>
+<span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">replicates</span><span class="p">):</span>
+    <span class="n">outcome_replicate</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">choice</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">size</span><span class="o">=</span><span class="n">n</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span> <span class="o">-</span> <span class="n">p</span><span class="p">,</span> <span class="n">p</span><span class="p">])</span>
+    <span class="n">outcomes</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="n">outcome_replicate</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+
+<span class="p">(</span><span class="n">outcomes</span> <span class="o">&gt;</span> <span class="mi">15</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="n">replicates</span></code></pre></div><p class="outl">Output</p><pre class="out">np.float64(0.073)</pre></details>
+
+<p><strong>6.</strong> Recall that in a questionnaire, 1,994 respondents out of 14,604 reported that they thought cilantro tasted like soap. Suppose a random sample of 150 individuals are selected for further study.</p>
+
+
+<p><strong>a)</strong> What is the mean and variance of the number of people sampled that are soapy-taste detectors?</p>
+
+<details><summary>Show answer</summary>
+<p>The mean and variance of the number of people sampled that are soapy-taste detectors are 20.48 and 17.50, respectively.</p>
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="n">N</span> <span class="o">=</span> <span class="mi">14604</span>
+<span class="n">n</span> <span class="o">=</span> <span class="mi">150</span>
+<span class="n">p</span> <span class="o">=</span> <span class="mi">1994</span> <span class="o">/</span> <span class="mi">14604</span>
+
+<span class="n">mean</span> <span class="o">=</span> <span class="n">n</span> <span class="o">*</span> <span class="n">p</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">mean</span><span class="p">)</span>
+
+<span class="n">variance</span> <span class="o">=</span> <span class="n">n</span> <span class="o">*</span> <span class="n">p</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">p</span><span class="p">)</span> <span class="o">*</span> <span class="p">((</span><span class="n">N</span> <span class="o">-</span> <span class="n">n</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">N</span> <span class="o">-</span> <span class="mi">1</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">variance</span><span class="p">)</span></code></pre></div><p class="outl">Output</p><pre class="out">20.480690221857024
+17.503859401239623</pre></details>
+
+<p><strong>b)</strong> Calculate the probability that 20 of the people sampled are soapy-taste detectors.</p>
+
+<details><summary>Show answer</summary>
+<p>The probability that 20 of the people sampled are soapy-taste detectors is 0.0953.</p>
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="n">stats</span><span class="o">.</span><span class="n">hypergeom</span><span class="o">.</span><span class="n">pmf</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">14604</span><span class="p">,</span> <span class="mi">1994</span><span class="p">,</span> <span class="mi">150</span><span class="p">)</span></code></pre></div><p class="outl">Output</p><pre class="out">np.float64(0.09526515237811135)</pre></details>
+
+<p><strong>c)</strong> Calculate the probability that 20 or more of the people sampled are soapy-taste detectors.</p>
+
+<details><summary>Show answer</summary>
+<p>The probability that 20 or more of the people sampled are soapy-taste detectors is 0.582.</p>
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="n">stats</span><span class="o">.</span><span class="n">hypergeom</span><span class="o">.</span><span class="n">sf</span><span class="p">(</span><span class="mi">19</span><span class="p">,</span> <span class="mi">14604</span><span class="p">,</span> <span class="mi">1994</span><span class="p">,</span> <span class="mi">150</span><span class="p">)</span></code></pre></div><p class="outl">Output</p><pre class="out">np.float64(0.5820394790981538)</pre></details>
+
+<p><strong>d)</strong> Suppose that the 150 individuals were sampled with replacement. What is the probability of selecting 20 soapy-taste detectors?</p>
+
+<details><summary>Show answer</summary>
+<p>The probability of selecting 20 soapy-taste detectors is 0.0948.</p>
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="n">stats</span><span class="o">.</span><span class="n">binom</span><span class="o">.</span><span class="n">pmf</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">150</span><span class="p">,</span> <span class="mi">1994</span> <span class="o">/</span> <span class="mi">14604</span><span class="p">)</span></code></pre></div><p class="outl">Output</p><pre class="out">np.float64(0.09479083092562933)</pre></details>
+
+<p><strong>e)</strong> Compare the answers from part b) and part d). Explain why the answers are essentially identical.</p>
+
+<details><summary>Show answer</summary>
+<p>With a large sample size, sampling with replacement is highly unlikely to result in any particular individual being sampled again. In this case, the hypergeometric and binomial distributions will produce equal probabilities.</p>
+</details>

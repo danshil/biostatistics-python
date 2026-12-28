@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Biostatistics in Python</title>
+<meta name="description" content="An unofficial web edition of the OpenIntro Biostatistics textbook, with Python labs that run in the browser.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,700;1,7..72,400&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111318);--ink:light-dark(#1a1c22,#e4e5ea);--soft:light-dark(#5a5f6e,#a3a8b8);--line:light-dark(#dcdfe8,#30343f);--blue:light-dark(#2144c7,#93a9ff);--tint:light-dark(#eef1fd,#1b2136);--sun:light-dark(#fff3c4,#352d10);--ui:Figtree,system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:68px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.62 Literata,Georgia,serif;overflow-x:clip;overflow-wrap:break-word}
+a{color:var(--blue);text-underline-offset:3px}button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:4px;height:54px;padding:0 8px;background:var(--bg);border-bottom:1px solid var(--line);font:700 15px var(--ui)}
+header button{height:44px;padding:0 12px;border:0;border-radius:8px;background:none;color:var(--blue);font-weight:700;cursor:pointer}
+header button:hover{background:var(--tint)}#where{flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500;color:var(--soft)}
+</style>
+<header id="bar" hidden><button id="bhome">Contents</button><div id="where"></div><button id="bfind">Search</button></header>
+<main id="home">
+<style>
+.cover{background:#2144c7;color:#fff;padding:clamp(28px,6vw,64px) 0 0;overflow:hidden}
+.wrap{max-width:960px;margin:auto;padding:0 20px}
+.cover h1{font:800 clamp(32px,6.4vw,52px)/1.05 var(--ui);margin:0 0 14px;max-width:15em;text-wrap:balance}
+.cover p{margin:0 0 20px;font:500 16px/1.4 var(--ui)}
+.go{display:flex;flex-wrap:wrap;gap:10px;font:700 16px var(--ui)}
+.go button{min-height:48px;padding:0 20px;border-radius:10px;border:2px solid #fff;background:none;color:#fff;cursor:pointer}
+.go #resume{background:#ffd33d;border-color:#ffd33d;color:#14204f}
+.bell{display:flex;align-items:flex-end;gap:3px;height:clamp(110px,24vw,220px);margin-top:26px}
+.bell i{flex:1;background:#ffd33d;border-radius:3px 3px 0 0}.bell i.t{background:#ff7a59}
+.toc{padding:26px 0 10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:0 44px}
+.toc details,.toc>a{border-bottom:1px solid var(--line);font:700 18px/1.3 var(--ui)}
+.toc summary,.toc>a{display:block;padding:14px 26px 14px 0;cursor:pointer;color:var(--ink);text-decoration:none;position:relative;list-style:none}
+.toc summary::-webkit-details-marker{display:none}
+.toc summary::after{content:"+";position:absolute;right:4px;color:var(--blue)}.toc details[open] summary::after{content:"–"}
+.toc details a{display:block;padding:10px 0 10px 14px;font:500 16px/1.35 var(--ui);text-decoration:none}.toc details a:last-child{padding-bottom:18px}
+.run{display:inline-block;margin:0 0 18px;padding:12px 18px;border-radius:10px;background:var(--blue);color:var(--bg);font:700 16px var(--ui);text-decoration:none}.lh{font:800 27px/1.2 var(--ui);margin:34px 0 6px;padding-top:18px;border-top:4px solid var(--blue)}.li{margin:0;color:var(--soft);font:500 16px/1.45 var(--ui)}#ltoc{padding-top:8px}
+.lic{color:var(--soft);font:500 14px/1.5 var(--ui);padding-bottom:40px}
+</style>
+<div class="cover"><div class="wrap"><h1>Biostatistics in Python</h1><p>An unofficial web edition of <em>Introductory Statistics for the Life and Biomedical Sciences</em> by Julie Vu and David Harrington, with labs you can run in your browser.</p>
+<div class="go"><button id="resume">Start reading</button><button id="hfind">Search the book</button></div>
+<div class="bell" aria-hidden="true"><i style="height:2%"></i><i style="height:3%"></i><i class="t" style="height:5%"></i><i style="height:9%"></i><i style="height:14%"></i><i style="height:22%"></i><i style="height:32%"></i><i style="height:44%"></i><i style="height:58%"></i><i style="height:73%"></i><i style="height:86%"></i><i style="height:96%"></i><i style="height:100%"></i><i style="height:95%"></i><i style="height:87%"></i><i style="height:72%"></i><i style="height:59%"></i><i style="height:43%"></i><i style="height:33%"></i><i style="height:21%"></i><i style="height:14%"></i><i style="height:8%"></i><i class="t" style="height:5%"></i><i class="t" style="height:3%"></i><i class="t" style="height:2%"></i></div></div></div>
+<div class="wrap"><nav id="toc" class="toc" aria-label="Contents"></nav>
+<h2 class="lh">Python labs</h2><p class="li">Practice for each chapter. Try a question, then open its answer. Each lab has a link that runs its notebook in your browser.</p><nav id="ltoc" class="toc" aria-label="Python labs"></nav>
+<p class="lic">Copyright © 2020 the authors. A derivative of OpenIntro Statistics, 3rd edition, by Diez, Barr and Çetinkaya-Rundel, licensed under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. Free original at <a href="https://www.openintro.org/book/biostat">openintro.org</a>. This edition was converted from the authors’ LaTeX source: layout reflowed, answers and solutions made foldable, index replaced by search, and Python, TypeScript and Rust code added. It carries the same licence.</p><p class="lic">The labs are adapted from the authors’ <a href="https://github.com/OI-Biostat/oi_biostat_labs">OpenIntro Biostatistics labs</a>, with the R code converted to Python. They carry the same licence.</p><p class="lic">This is a personal project. It is not affiliated with or endorsed by the authors or OpenIntro, and it comes with no guarantee of accuracy or quality. Check anything important against the original. <a href="https://github.com/danshil/biostatistics-python">Source and details on GitHub</a>.</p></div>
+</main>
+<main id="read" hidden>
+<style>
+#text{max-width:720px;margin:auto;padding:22px 18px 40px}
+#text h1,#text h2,#text h3,#text h4{font-family:var(--ui);line-height:1.2;text-wrap:balance}
+#text h1{font-size:clamp(30px,6vw,42px);font-weight:800;margin:10px 0 22px}#text h2{font-size:27px;font-weight:800;margin:56px 0 14px;padding-top:18px;border-top:4px solid var(--blue)}
+#text h3{font-size:21px;margin:38px 0 10px}#text h4{font-size:18px;margin:28px 0 8px}
+#text p{margin:0 0 1em}#text li{margin-bottom:.45em}#text ol,#text ul{padding-left:1.7em}
+code{font:.86em ui-monospace,Menlo,Consolas,monospace;background:var(--tint);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}
+.scroll{overflow-x:auto;margin:0 0 14px}table{border-collapse:collapse;font:500 14.5px/1.35 var(--ui);font-variant-numeric:tabular-nums;min-width:min(100%,280px)}
+th,td{padding:7px 11px;border-bottom:1px solid var(--line);vertical-align:top}thead th{border-bottom:2px solid var(--ink)}table p{margin:0!important}td code,th code{overflow-wrap:normal}
+.scroll td,.scroll th{max-width:340px}
+figure{margin:24px 0}figure img,#text img{display:block;max-width:100%;height:auto;margin:0 auto 10px;border-radius:6px;background:#fff}
+:root[data-theme=dark] #text img{filter:brightness(.88)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #text img{filter:brightness(.88)}}
+.cap{font:500 15px/1.45 var(--ui);color:var(--soft)}.cap strong{color:var(--ink)}.sub>span{font:700 15px var(--ui)}
+.example,.exercise,.box{margin:26px 0;padding:16px 16px 6px;border-radius:12px}
+.example{background:var(--tint)}.exercise{border:2px solid var(--line)}.box{background:var(--sun)}
+#text h4.k,.k{font:700 15px/1.3 var(--ui)!important;margin:0 0 8px!important;color:var(--blue)}.box .k{color:var(--ink);font-size:17px!important}.k p{margin:0!important}
+.q{padding-bottom:2px;margin-bottom:14px;border-bottom:1px solid var(--line);font-weight:700}.q .katex{font-weight:400}
+.note{margin:0 0 1.1em;font:500 15px/1.4 var(--ui);color:var(--soft)}.note p::before{content:"Notation  "}
+#text details{margin:4px 0 14px}#text summary{cursor:pointer;font:700 15px var(--ui);color:var(--blue);padding:11px 0}
+#text details[open]{padding-left:14px;border-left:1px solid var(--blue)}
+.ex{border-top:1px solid var(--line);margin-top:22px}.ex h4{margin-top:16px!important}
+.katex{font-size:1.1em}.katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0;margin:.6em 0 1.1em}
+.katex-display>.katex{white-space:nowrap}
+.katex-display>.katex>.katex-html{width:max-content;min-width:100%}.katex-display>.katex>.katex-html:has(>.tag){padding-right:4.2em}
+#text .code{margin:0 0 26px;padding:0 16px;border:1px solid var(--line);border-radius:12px;font-family:var(--ui)}#text .code[open]{padding:0 16px 8px;border-left:1px solid var(--line)}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{min-height:44px;flex:1;max-width:150px;border:2px solid var(--line);border-radius:8px;background:none;font:700 14.5px var(--ui);cursor:pointer}
+.tabs button[aria-pressed=true]{border-color:var(--blue);background:var(--blue);color:var(--bg)}
+.lang{display:none}#text[data-lang=py] .lang[data-l=py],#text[data-lang=ts] .lang[data-l=ts],#text[data-lang=rs] .lang[data-l=rs]{display:block}
+.cw{position:relative;margin-bottom:12px}#text pre{margin:0;padding:12px 14px;overflow-x:auto;background:var(--tint);border-radius:8px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;tab-size:4}#text pre code{font:inherit;background:none;padding:0;overflow-wrap:normal}
+.cw pre{padding-top:46px!important}.cp{position:absolute;top:4px;right:4px;min-height:40px;padding:0 12px;border:0;border-radius:6px;background:none;color:var(--blue);font:700 14px var(--ui);cursor:pointer}
+#text .code p{font-size:15px;line-height:1.45}#text .outl{margin:0 0 6px;font-weight:700}#text pre.out{background:none;border:1px solid var(--line);margin-bottom:12px}#text .fl{color:var(--soft)}
+.df{margin-bottom:12px}.df table{font-size:13.5px}.df td,.df th{white-space:nowrap;text-align:right;padding:5px 9px}.df th:first-child{text-align:left}#text>.cw{margin:6px 0 12px}#text>.outl,#text details .outl{font-size:15px;font-family:var(--ui)}#text h3+.code{margin-top:0}
+.fn-t td,.fn-t th{white-space:nowrap}
+#text .hl .k{font:inherit!important;margin:0!important;color:light-dark(#a0228f,#f0a0e8)!important}
+.hl .kd,.hl .kn,.hl .kc,.hl .kr,.hl .kt,.hl .ow{color:light-dark(#a0228f,#f0a0e8)}.hl .c1,.hl .cm,.hl .cd,.hl .cs,.hl .csd,.hl .sd{color:light-dark(#4d6470,#9db2bd);font-style:italic}.hl .s,.hl .s1,.hl .s2,.hl .sb,.hl .sa,.hl .sx,.hl .si{color:light-dark(#8a4600,#ffc27a)}.hl .mi,.hl .mf,.hl .m{color:light-dark(#0b6b57,#7fe0c6)}.hl .nf,.hl .fm{color:light-dark(#2144c7,#a9bbff)}
+.footnotes{font-size:15px;margin-top:50px;color:var(--soft)}
+blockquote{margin:0 0 1em;padding-left:16px;border-left:1px solid var(--soft)}
+.next{display:flex;flex-wrap:wrap;gap:12px;margin-top:46px;font:700 16px var(--ui)}.next a{flex:1 1 220px;padding:16px;background:var(--tint);border-radius:12px;text-decoration:none}
+#fn{position:fixed;inset:auto 0 0;z-index:9;max-width:720px;margin:auto;max-height:55vh;overflow:auto;background:var(--bg);border-top:4px solid var(--blue);box-shadow:0 -8px 30px #0004;padding:14px 18px 24px;font-size:16px}
+#fn button{float:right;border:0;background:var(--tint);border-radius:8px;min-height:44px;padding:0 14px;font:700 15px var(--ui);cursor:pointer}
+</style>
+<article id="text"></article>
+</main>
+<div id="fn" role="dialog" aria-label="Footnote" hidden><button id="fnx">Close</button><div id="fnt"></div></div>
+<div id="find" role="dialog" aria-label="Search the book" hidden>
+<style>
+#find{position:fixed;inset:0;z-index:10;background:var(--bg);overflow:auto;font-family:var(--ui)}
+#find .wrap{max-width:720px;padding-top:12px;padding-bottom:40px}.sb{display:flex;gap:8px;position:sticky;top:0;background:var(--bg);padding:8px 0}
+.sb input{flex:1;height:48px;padding:0 14px;border:2px solid var(--blue);border-radius:10px;background:var(--bg);font-size:17px}.sb button{border:0;background:none;color:var(--blue);font-weight:700;padding:0 10px;cursor:pointer}
+#res a{display:block;padding:12px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:15px;line-height:1.4}#res b{display:block;color:var(--blue);font-size:16px}#res mark{background:#ffd33d;color:#14204f}
+</style>
+<div class="wrap"><div class="sb"><input id="q" type="search" placeholder="Try relative risk, or Figure 5.15" aria-label="Search" autocomplete="off"><button id="qx">Close</button></div><p id="qn" aria-live="polite"></p><div id="res"></div></div></div>
+<script>
+{
+const TOC=[{"k": "00", "id": "ch-0", "t": "Foreword and preface", "s": []}, {"k": "01", "id": "ch-1", "t": "Chapter 1: Introduction to data", "s": [["sec-1-1", "1.1 Case study: preventing peanut allergies"], ["sec-1-2", "1.2 Data basics"], ["sec-1-3", "1.3 Data collection principles"], ["sec-1-4", "1.4 Numerical data"], ["sec-1-5", "1.5 Categorical data"], ["sec-1-6", "1.6 Relationships between two variables"], ["sec-1-7", "1.7 Exploratory data analysis"], ["sec-1-8", "1.8 Notes"], ["sec-1-9", "1.9 Exercises"]]}, {"k": "02", "id": "ch-2", "t": "Chapter 2: Probability", "s": [["sec-2-1", "2.1 Defining probability"], ["sec-2-2", "2.2 Conditional probability"], ["sec-2-3", "2.3 Extended example: cat genetics"], ["sec-2-4", "2.4 Notes"], ["sec-2-5", "2.5 Exercises"]]}, {"k": "03", "id": "ch-3", "t": "Chapter 3: Distributions of random variables", "s": [["sec-3-1", "3.1 Random variables"], ["sec-3-2", "3.2 Binomial distribution"], ["sec-3-3", "3.3 Normal distribution"], ["sec-3-4", "3.4 Poisson distribution"], ["sec-3-5", "3.5 Distributions related to Bernoulli trials"], ["sec-3-6", "3.6 Distributions for pairs of random variables"], ["sec-3-7", "3.7 Notes"], ["sec-3-8", "3.8 Exercises"]]}, {"k": "04", "id": "ch-4", "t": "Chapter 4: Foundations for inference", "s": [["sec-4-1", "4.1 Variability in estimates"], ["sec-4-2", "4.2 Confidence intervals"], ["sec-4-3", "4.3 Hypothesis testing"], ["sec-4-4", "4.4 Notes"], ["sec-4-5", "4.5 Exercises"]]}, {"k": "05", "id": "ch-5", "t": "Chapter 5: Inference for numerical data", "s": [["sec-5-1", "5.1 Single-sample inference with the t-distribution"], ["sec-5-2", "5.2 Two-sample test for paired data"], ["sec-5-3", "5.3 Two-sample test for independent data"], ["sec-5-4", "5.4 Power calculations for a difference of means"], ["sec-5-5", "5.5 Comparing means with ANOVA"], ["sec-5-6", "5.6 Notes"], ["sec-5-7", "5.7 Exercises"]]}, {"k": "06", "id": "ch-6", "t": "Chapter 6: Simple linear regression", "s": [["sec-6-1", "6.1 Examining scatterplots"], ["sec-6-2", "6.2 Estimating a regression line using least squares"], ["sec-6-3", "6.3 Interpreting a linear model"], ["sec-6-4", "6.4 Statistical inference with regression"], ["sec-6-5", "6.5 Interval estimates with regression"], ["sec-6-6", "6.6 Notes"], ["sec-6-7", "6.7 Exercises"]]}, {"k": "07", "id": "ch-7", "t": "Chapter 7: Multiple linear regression", "s": [["sec-7-1", "7.1 Introduction to multiple linear regression"], ["sec-7-2", "7.2 Simple versus multiple regression"], ["sec-7-3", "7.3 Evaluating the fit of a multiple regression model"], ["sec-7-4", "7.4 The general multiple linear regression model"], ["sec-7-5", "7.5 Categorical predictors with several levels"], ["sec-7-6", "7.6 Reanalyzing the PREVEND data"], ["sec-7-7", "7.7 Interaction in regression"], ["sec-7-8", "7.8 Model selection for explanatory models"], ["sec-7-9", "7.9 The connection between ANOVA and regression"], ["sec-7-10", "7.10 Notes"], ["sec-7-11", "7.11 Exercises"]]}, {"k": "08", "id": "ch-8", "t": "Chapter 8: Inference for categorical data", "s": [["sec-8-1", "8.1 Inference for a single proportion"], ["sec-8-2", "8.2 Inference for the difference of two proportions"], ["sec-8-3", "8.3 Inference for two or more groups"], ["sec-8-4", "8.4 Chi-square tests for the fit of a distribution"], ["sec-8-5", "8.5 Outcome-based sampling: case-control studies"], ["sec-8-6", "8.6 Notes"], ["sec-8-7", "8.7 Exercises"]]}, {"k": "09", "id": "ch-A", "t": "Exercise solutions", "s": [["sol-ch-1", "1 Introduction to data"], ["sol-ch-2", "2 Probability"], ["sol-ch-3", "3 Distributions of random variables"], ["sol-ch-4", "4 Foundations for inference"], ["sol-ch-5", "5 Inference for numerical data"], ["sol-ch-6", "6 Simple linear regression"], ["sol-ch-7", "7 Multiple linear regression"], ["sol-ch-8", "8 Inference for categorical data"]]}, {"k": "10", "id": "ch-B", "t": "Distribution tables", "s": [["sec-B-1", "B.1 Normal Probability Table"], ["sec-B-2", "B.2 mathbft-Probability Table"], ["sec-B-3", "B.3 Chi-Square Probability Table"]]}, {"k": "11", "id": "ch-C", "t": "Code setup and R equivalents", "s": [["sec-C-1", "C.1 Which language to use"], ["sec-C-2", "C.2 Setup"], ["sec-C-3", "C.3 R functions and their equivalents"], ["sec-C-4", "C.4 Helper code for TypeScript"], ["sec-C-5", "C.5 Helper code for Rust"], ["sec-C-6", "C.6 The labs"]]}],LABS=[{"k": "lab-0-1", "id": "lab-0-1", "t": "Introduction to Python", "c": 0, "w": "Introduction to Python"}, {"k": "lab-0-2", "id": "lab-0-2", "t": "Introduction to Jupyter Notebooks", "c": 0, "w": "Introduction to Jupyter Notebooks"}, {"k": "lab-1-0", "id": "lab-1-0", "t": "Lab notes", "c": 1, "w": "Lab Notes: Introduction to Data"}, {"k": "lab-1-1", "id": "lab-1-1", "t": "Lab 1: Introduction to Data", "c": 1, "w": "1.1 Introduction to Data"}, {"k": "lab-1-2", "id": "lab-1-2", "t": "Lab 2: Exploratory Data Analysis: DDS Case Study", "c": 1, "w": "1.2 Exploratory Data Analysis: DDS Case Study"}, {"k": "lab-1-3", "id": "lab-1-3", "t": "Lab 3: Exploratory Data Analysis: Golub Case Study", "c": 1, "w": "1.3 Exploratory Data Analysis: Golub Case Study"}, {"k": "lab-1-4", "id": "lab-1-4", "t": "Lab 4: Exploratory Data Analysis: Arenosa Case Study", "c": 1, "w": "1.4 Exploratory Data Analysis: Arenosa Case Study"}, {"k": "lab-2-0", "id": "lab-2-0", "t": "Lab notes", "c": 2, "w": "Lab Notes: Probability"}, {"k": "lab-2-1", "id": "lab-2-1", "t": "Lab 1: Introduction to Probability", "c": 2, "w": "2.1 Introduction to Probability"}, {"k": "lab-2-2", "id": "lab-2-2", "t": "Lab 2: Conditional Probability", "c": 2, "w": "2.2 Conditional Probability"}, {"k": "lab-2-3", "id": "lab-2-3", "t": "Lab 3: Positive Predictive Value (Bayes' Theorem)", "c": 2, "w": "2.3 Positive Predictive Value (Bayes' Theorem)"}, {"k": "lab-2-4", "id": "lab-2-4", "t": "Lab 4: Extended Practice", "c": 2, "w": "2.4 Extended Practice"}, {"k": "lab-3-0", "id": "lab-3-0", "t": "Lab notes", "c": 3, "w": "Lab Notes: Distributions of Random Variables"}, {"k": "lab-3-1", "id": "lab-3-1", "t": "Lab 1: Introduction to Random Variables", "c": 3, "w": "3.1 Introduction to Random Variables"}, {"k": "lab-3-2", "id": "lab-3-2", "t": "Lab 2: Distributions: Normal and Poisson", "c": 3, "w": "3.2 Distributions: Normal and Poisson"}, {"k": "lab-3-3", "id": "lab-3-3", "t": "Lab 3: Distributions Related to Bernoulli Trials", "c": 3, "w": "3.3 Distributions Related to Bernoulli Trials"}, {"k": "lab-3-4", "id": "lab-3-4", "t": "Lab 4: Distributions for Pairs of Random Variables", "c": 3, "w": "3.4 Distributions for Pairs of Random Variables"}, {"k": "lab-4-0", "id": "lab-4-0", "t": "Lab notes", "c": 4, "w": "Lab Notes: Foundations for Inference"}, {"k": "lab-4-1", "id": "lab-4-1", "t": "Lab 1: Sampling Variability", "c": 4, "w": "4.1 Sampling Variability"}, {"k": "lab-4-2", "id": "lab-4-2", "t": "Lab 2: Confidence Intervals", "c": 4, "w": "4.2 Confidence Intervals"}, {"k": "lab-4-3", "id": "lab-4-3", "t": "Lab 3: Hypothesis Testing", "c": 4, "w": "4.3 Hypothesis Testing"}, {"k": "lab-4-4", "id": "lab-4-4", "t": "Lab 4: Inference Concept Check", "c": 4, "w": "4.4 Inference Concept Check"}, {"k": "lab-5-0", "id": "lab-5-0", "t": "Lab notes", "c": 5, "w": "Lab Notes: Inference for Numerical Data"}, {"k": "lab-5-1", "id": "lab-5-1", "t": "Lab 1: Two-Sample Tests", "c": 5, "w": "5.1 Two-Sample Tests"}, {"k": "lab-5-2", "id": "lab-5-2", "t": "Lab 2: Statistical Power", "c": 5, "w": "5.2 Statistical Power"}, {"k": "lab-5-3", "id": "lab-5-3", "t": "Lab 3: Analysis of Variance (ANOVA)", "c": 5, "w": "5.3 Analysis of Variance (ANOVA)"}, {"k": "lab-5-4", "id": "lab-5-4", "t": "Lab 4: Multiple Testing", "c": 5, "w": "5.4 Multiple Testing"}, {"k": "lab-5-5", "id": "lab-5-5", "t": "Lab 5: A Closer Look at the P-Value", "c": 5, "w": "5.5 A Closer Look at the P-Value"}, {"k": "lab-6-0", "id": "lab-6-0", "t": "Lab notes", "c": 6, "w": "Lab Notes: Simple Linear Regression"}, {"k": "lab-6-1", "id": "lab-6-1", "t": "Lab 1: Introduction to Least Squares Regression", "c": 6, "w": "6.1 Introduction to Least Squares Regression"}, {"k": "lab-6-2", "id": "lab-6-2", "t": "Lab 2: Understanding R²", "c": 6, "w": "6.2 Understanding R²"}, {"k": "lab-6-3", "id": "lab-6-3", "t": "Lab 3: Categorical Predictors with Two Levels and Inference in Regression", "c": 6, "w": "6.3 Categorical Predictors with Two Levels and Inference in Regression"}, {"k": "lab-7-0", "id": "lab-7-0", "t": "Lab notes", "c": 7, "w": "Lab Notes: Multiple Linear Regression"}, {"k": "lab-7-1", "id": "lab-7-1", "t": "Lab 1: Introduction to Multiple Regression", "c": 7, "w": "7.1 Introduction to Multiple Regression"}, {"k": "lab-7-2", "id": "lab-7-2", "t": "Lab 2: Evaluating Model Fit", "c": 7, "w": "7.2 Evaluating Model Fit"}, {"k": "lab-7-3", "id": "lab-7-3", "t": "Lab 3: Categorical Predictors with Several Levels and Inference in Regression", "c": 7, "w": "7.3 Categorical Predictors with Several Levels and Inference in Regression"}, {"k": "lab-7-4", "id": "lab-7-4", "t": "Lab 4: Interaction", "c": 7, "w": "7.4 Interaction"}, {"k": "lab-7-5", "id": "lab-7-5", "t": "Lab 5: Model Selection for Explanatory Models", "c": 7, "w": "7.5 Model Selection for Explanatory Models"}, {"k": "lab-8-0", "id": "lab-8-0", "t": "Lab notes", "c": 8, "w": "Lab Notes: Inference for Categorical Data"}, {"k": "lab-8-1", "id": "lab-8-1", "t": "Lab 1: Inference for Binomial Proportions", "c": 8, "w": "8.1 Inference for Binomial Proportions"}, {"k": "lab-8-2", "id": "lab-8-2", "t": "Lab 2: Inference for Two-Way Tables", "c": 8, "w": "8.2 Inference for Two-Way Tables"}, {"k": "lab-9-0", "id": "lab-9-0", "t": "Lab notes", "c": 9, "w": "Lab Notes: Logistic Regression"}, {"k": "lab-9-1", "id": "lab-9-1", "t": "Lab 1: Simple Logistic Regression", "c": 9, "w": "9.1 Simple Logistic Regression"}, {"k": "lab-9-2", "id": "lab-9-2", "t": "Lab 2: Multiple Logistic Regression", "c": 9, "w": "9.2 Multiple Logistic Regression"}],LC=["Getting started", "Introduction to data", "Probability", "Distributions of random variables", "Foundations for inference", "Inference for numerical data", "Simple linear regression", "Multiple linear regression", "Inference for categorical data", "Logistic regression"];
+const $=i=>document.getElementById(i),esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const store={get(){try{return localStorage.getItem('biostat-pos')}catch{return null}},set(v){try{localStorage.setItem('biostat-pos',v)}catch{}}};
+$('toc').innerHTML=TOC.map(c=>c.s.length?`<details><summary>${esc(c.t)}</summary>${c.s.map(([i,t])=>`<a href="#${i}">${esc(t)}</a>`).join('')}</details>`:`<a href="#${c.id}">${esc(c.t)}</a>`).join('');
+$('ltoc').innerHTML=LC.map((t,c)=>`<details><summary>${esc(c?c+'. '+t:t)}</summary>${LABS.filter(l=>l.c===c).map(l=>`<a href="#${l.id}">${esc(l.t)}</a>`).join('')}</details>`).join('');
+const chap=id=>{const [k,c,n]=id.split('-');if(k==='lab')return`lab-${c}-${n}`;if(k==='sol'||c==='A')return'09';if(c==='B')return'10';if(c==='C')return'11';return /^\d+$/.test(c)?c.padStart(2,'0'):null};
+let cur=null,job=0;const cache={};
+async function load(k){if(!cache[k])cache[k]=fetch('ch/'+k+'.html').then(r=>{if(!r.ok)throw Error(r.status);return r.text()}).catch(e=>{delete cache[k];throw e});return cache[k]}
+async function show(){
+  const id=location.hash.slice(1);$('fn').hidden=true;$('find').hidden=true;
+  const k=id&&chap(id);
+  const S=k?.startsWith('lab')?LABS:TOC;
+  if(!k||!S.some(c=>c.k===k)){$('home').hidden=false;$('read').hidden=true;$('bar').hidden=true;label();return}
+  $('home').hidden=true;$('read').hidden=false;$('bar').hidden=false;
+  const n=S.findIndex(c=>c.k===k),c=S[n],my=++job;$('where').textContent=c.w||c.t;
+  if(cur!==k){
+    $('text').innerHTML='<p>Loading…</p>';
+    let h;try{h=await load(k)}catch(e){if(my===job){cur=null;$('text').innerHTML='<p>This page did not load. Check your connection, then <a href="#" id="again">try again</a>.</p>';$('again').onclick=e=>{e.preventDefault();show()}}return}
+    if(my!==job)return;
+    const p=S[n-1],x=S[n+1];
+    $('text').innerHTML=h+`<nav class="next">${p?`<a href="#${p.id}">← ${esc(p.w||p.t)}</a>`:''}${x?`<a href="#${x.id}">${esc(x.w||x.t)} →</a>`:''}</nav>`;cur=k;setLang(lang);
+  }
+  const el=document.getElementById(id);
+  if(!el||id===c.id)scrollTo(0,0);else{const d=el.closest('details');if(d)d.open=true;el.scrollIntoView();document.fonts?.ready.then(()=>my===job&&Math.abs(el.getBoundingClientRect().top-68)>4&&!moved&&el.scrollIntoView());moved=false}
+  store.set(id);
+}
+let lang='py';try{lang=localStorage.getItem('biostat-lang')||'py'}catch{}
+function setLang(l,btn){const y=btn?.getBoundingClientRect().top;lang=l;$('text').dataset.lang=l;for(const b of $('text').querySelectorAll('.tabs button'))b.setAttribute('aria-pressed',b.dataset.l===l);if(btn)scrollBy(0,btn.getBoundingClientRect().top-y);try{localStorage.setItem('biostat-lang',l)}catch{}}
+$('text').addEventListener('click',e=>{const t=e.target.closest('.tabs button'),c=e.target.closest('.cp');if(t)setLang(t.dataset.l,t);
+  if(c)navigator.clipboard.writeText(c.nextElementSibling.textContent).then(()=>'Copied',()=>'Copy failed').then(m=>{c.textContent=m;setTimeout(()=>c.textContent='Copy',1500)})});
+let moved=false;for(const e of['wheel','touchmove','keydown'])addEventListener(e,()=>moved=true,{passive:true});
+function label(){const p=store.get();$('resume').textContent=p?'Continue reading':'Start reading'}
+let tm;addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(()=>{if($('read').hidden||!cur||!$('find').hidden)return;
+  let best=null;for(const e of $('text').querySelectorAll('[id]')){if(!/^(sec|fig|eq|exr|sol|ch|lab)-/.test(e.id))continue;if(e.getBoundingClientRect().top<140)best=e.id;else break}
+  if(best)store.set(best)},250)},{passive:true});
+addEventListener('hashchange',show);
+$('resume').onclick=()=>location.hash=store.get()||'ch-1';
+$('bhome').onclick=()=>{location.hash='contents'};
+document.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;const h=a.getAttribute('href')||'';
+  if(/^#fn\d+$/.test(h)){e.preventDefault();const f=document.getElementById(h.slice(1));$('fnt').innerHTML=f?f.innerHTML:'';$('fnt').querySelectorAll('.footnote-back').forEach(b=>b.remove());$('fn').hidden=false;$('fnx').focus({preventScroll:true})}
+  else if(/^#fnref/.test(h)){e.preventDefault();document.getElementById(h.slice(1))?.scrollIntoView({block:'center'})}
+  else if(h.length>1&&h[0]==='#'&&h===location.hash){e.preventDefault();show()}});
+$('fnx').onclick=()=>$('fn').hidden=true;
+let idx=null;
+function openFind(){$('find').hidden=false;$('q').focus();if(!idx)fetch('search.json').then(r=>r.json()).then(d=>{idx=d.map(o=>({...o,l:(o.t+' \n '+o.x).toLowerCase()}));run()}).catch(()=>$('qn').textContent='Search did not load. Check your connection and reopen it.')}
+$('bfind').onclick=$('hfind').onclick=openFind;$('qx').onclick=()=>$('find').hidden=true;
+addEventListener('keydown',e=>{if(e.key==='Escape'){$('find').hidden=true;$('fn').hidden=true}});
+function run(){
+  const q=$('q').value.trim().toLowerCase();$('res').innerHTML='';if(!q){$('qn').textContent='';return}
+  const n=q.match(/^(figure|fig\.?|example|exercise|section|equation|guided practice)\s+([ab\d]+(?:\.\d+)+)$/);
+  let out='';if(n){const p={f:'fig',s:'sec',g:'eq'}[n[1][0]]||(n[1]==='exercise'?'exr':'eq');out=`<a href="#${p}-${n[2].toUpperCase().replace(/\./g,'-')}"><b>Go to ${esc(q)}</b></a>`}
+  if(!idx){$('qn').textContent='Loading the index…';$('res').innerHTML=out;return}
+  const w=q.split(/\s+/),hit=[];
+  for(const o of idx){let s=0;const at=o.l.indexOf(q);if(at>=0)s=20+Math.min(20,o.l.split(q).length-1);else if(w.every(z=>o.l.includes(z)))s=3;else continue;if(o.t.toLowerCase().includes(q))s+=50;hit.push([s,o,at])}
+  hit.sort((a,b)=>b[0]-a[0]);$('qn').textContent=hit.length?hit.length+(hit.length===1?' result':' results')+(hit.length>40?', best 40 shown':''):out?'':'Nothing found. Try fewer or shorter words.';
+  $('res').innerHTML=out+hit.slice(0,40).map(([,o])=>{let f=o.x.toLowerCase().indexOf(q),z=q;if(f<0){z=w.find(v=>o.x.toLowerCase().includes(v))||'';f=z?o.x.toLowerCase().indexOf(z):0}
+    const a=Math.max(0,f-60);return`<a href="#${o.i}"><b>${esc(o.t)}</b>${a?'…':''}${esc(o.x.slice(a,f))}<mark>${esc(o.x.slice(f,f+z.length))}</mark>${esc(o.x.slice(f+z.length,f+130))}…</a>`}).join('')}
+let qt;$('q').oninput=()=>{clearTimeout(qt);qt=setTimeout(run,120)};
+label();show();
+}
+</script></body></html>

@@ -1,0 +1,181 @@
+<h1 id="lab-0-1">Introduction to Python</h1>
+<p class="note">Getting started</p>
+<a class="run" href="run/notebooks/index.html?path=0-1_intro_to_python.ipynb" target="_blank" rel="noopener">Run this notebook</a>
+<details class="code"><summary>Setup code</summary><p>Run this first. <code>labkit.py</code> is in the <a href="https://github.com/danshil/biostatistics-python/tree/main/labs">labs folder</a>.</p><div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">scipy</span><span class="w"> </span><span class="kn">import</span> <span class="n">stats</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">labkit</span><span class="w"> </span><span class="kn">import</span> <span class="n">book_rng</span><span class="p">,</span> <span class="n">load_data</span><span class="p">,</span> <span class="n">plot_style</span>
+
+<span class="n">plot_style</span><span class="p">()</span></code></pre></div></details>
+<p>This replaces the original “Intro to R” tutorial. Run each cell with <strong>Shift + Enter</strong>. You already know programming, so the notes point out where Python differs from TypeScript.</p>
+
+
+<h2 id="lab-0-1-1">Setting up</h2>
+
+
+<p>You need Python 3.11 or later. In the folder that contains these notebooks, run:</p>
+
+
+<pre class="text"><code>python -m venv .venv
+source .venv/bin/activate        # in PowerShell: .venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+jupyter lab</code></pre>
+
+
+<p>VS Code also opens these notebooks directly if you install its Python and Jupyter extensions. On a computer where you can’t install anything, use <a href="https://colab.research.google.com">Google Colab</a>: upload a notebook together with <code>labkit.py</code>, then run <code>!pip install rdata</code> first.</p>
+
+
+<h2 id="lab-0-1-2">Python as a calculator</h2>
+
+
+<p><strong>1.</strong> Powers use <code>**</code>. In Python, <code>^</code> means something else (bitwise exclusive or), so <code>6^3</code> gives a wrong answer without an error.</p>
+
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="nb">print</span><span class="p">(</span><span class="mi">8</span> <span class="o">+</span> <span class="mi">3</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>  <span class="c1"># natural logarithm</span>
+<span class="nb">print</span><span class="p">((</span><span class="mi">121</span> <span class="o">/</span> <span class="mi">3</span><span class="p">)</span> <span class="o">*</span> <span class="mi">6</span><span class="o">**</span><span class="mi">3</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">)</span></code></pre></div><p class="outl">Output</p><pre class="out">11
+0.6931471805599453
+2773.1157284331844</pre>
+
+<p><strong>2.</strong> A name on the left of <code>=</code> stores a value. There is no <code>const</code> or <code>let</code>. A notebook displays the value of the last line in a cell, so <code>print()</code> is only needed for earlier lines.</p>
+
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="n">x</span> <span class="o">=</span> <span class="mi">8</span> <span class="o">+</span> <span class="mi">3</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">z</span> <span class="o">=</span> <span class="n">x</span> <span class="o">*</span> <span class="n">y</span>
+<span class="n">z</span></code></pre></div><p class="outl">Output</p><pre class="out">np.float64(7.6246189861593985)</pre>
+
+<p><strong>3.</strong> Python is case-sensitive, so <code>x</code> and <code>X</code> are different names. Assigning to an existing name replaces its value.</p>
+
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="n">x</span> <span class="o">=</span> <span class="mi">21</span>
+<span class="n">x</span></code></pre></div><p class="outl">Output</p><pre class="out">21</pre>
+
+<h2 id="lab-0-1-3">Arrays</h2>
+
+
+<p><strong>4.</strong> A plain Python list does not do arithmetic: <code>2 * [1, 2]</code> gives <code>[1, 2, 1, 2]</code>. A NumPy <strong>array</strong> does arithmetic on every element at once.</p>
+
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="n">a</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="mf">4.1</span><span class="p">,</span> <span class="mf">6.7</span><span class="p">,</span> <span class="mf">8.2</span><span class="p">,</span> <span class="mf">1.8</span><span class="p">])</span>
+<span class="n">b</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">a</span>
+<span class="n">b</span></code></pre></div><p class="outl">Output</p><pre class="out">array([ 8.2, 13.4, 16.4,  3.6])</pre>
+
+<p><strong>5.</strong> Calculate the mean and standard deviation of <code>a</code>. NumPy divides by <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> by default, while the book’s sample standard deviation divides by <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>. Pass <code>ddof=1</code> to get the book’s version.</p>
+
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="nb">print</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">std</span><span class="p">())</span>  <span class="c1"># divides by n</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">ddof</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>  <span class="c1"># divides by n - 1, as in the book</span></code></pre></div><p class="outl">Output</p><pre class="out">5.2
+2.450510150968569
+2.829605390627228</pre>
+
+<p><strong>6.</strong> Positions count from 0, as in TypeScript. A range <code>start:end</code> leaves out the end, like <code>slice(start, end)</code>. Negative positions count back from the end.</p>
+
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="nb">print</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">a</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="mi">3</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="n">a</span> <span class="o">&gt;</span> <span class="mi">4</span><span class="p">])</span>  <span class="c1"># keep the elements where the condition is true</span></code></pre></div><p class="outl">Output</p><pre class="out">4.1 1.8
+[6.7 8.2]
+[4.1 6.7 8.2]</pre>
+
+<h2 id="lab-0-1-4">Tables</h2>
+
+
+<p><strong>7.</strong> A pandas <strong>DataFrame</strong> is a table with named columns. One column is a <strong>Series</strong>. Unlike NumPy, pandas already divides by <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> in <code>.std()</code>.</p>
+
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="n">patients</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"age"</span><span class="p">:</span> <span class="p">[</span><span class="mi">34</span><span class="p">,</span> <span class="mi">71</span><span class="p">,</span> <span class="mi">58</span><span class="p">],</span> <span class="s2">"temp"</span><span class="p">:</span> <span class="p">[</span><span class="mf">38.2</span><span class="p">,</span> <span class="mf">36.9</span><span class="p">,</span> <span class="mf">39.1</span><span class="p">],</span> <span class="s2">"admitted"</span><span class="p">:</span> <span class="p">[</span><span class="kc">False</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="kc">True</span><span class="p">]})</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">patients</span><span class="p">[</span><span class="s2">"temp"</span><span class="p">]</span><span class="o">.</span><span class="n">std</span><span class="p">())</span>
+<span class="n">patients</span></code></pre></div><p class="outl">Output</p><pre class="out">1.1060440015358055</pre><div class="scroll df"><table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>age</th>
+      <th>temp</th>
+      <th>admitted</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>34</td>
+      <td>38.2</td>
+      <td>False</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>71</td>
+      <td>36.9</td>
+      <td>True</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>58</td>
+      <td>39.1</td>
+      <td>True</td>
+    </tr>
+  </tbody>
+</table></div>
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="n">patients</span><span class="p">[</span><span class="n">patients</span><span class="p">[</span><span class="s2">"temp"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">38</span><span class="p">]</span></code></pre></div><p class="outl">Output</p><div class="scroll df"><table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>age</th>
+      <th>temp</th>
+      <th>admitted</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>34</td>
+      <td>38.2</td>
+      <td>False</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>58</td>
+      <td>39.1</td>
+      <td>True</td>
+    </tr>
+  </tbody>
+</table></div>
+
+<h2 id="lab-0-1-5">Plots</h2>
+
+
+<p><strong>8.</strong> Plot <code>a</code> against <code>b</code>:</p>
+
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="n">plt</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">"a"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s2">"b"</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span></code></pre></div><img src="data:image/webp;base64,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" width="1063" height="692" alt="Plot: a">
+
+<h2 id="lab-0-1-6">Loops, conditions, and functions</h2>
+
+
+<p><strong>9.</strong> Indentation marks a block, instead of curly braces. <code>and</code>, <code>or</code>, and <code>not</code> replace <code>&amp;&amp;</code>, <code>||</code>, and <code>!</code>.</p>
+
+<div class="cw"><button class="cp" type="button">Copy</button><pre><code class="hl"><span class="k">def</span><span class="w"> </span><span class="nf">describe_temperature</span><span class="p">(</span><span class="n">temp</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">temp</span> <span class="o">&gt;=</span> <span class="mi">38</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">"fever"</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">return</span> <span class="s2">"no fever"</span>
+
+
+<span class="k">for</span> <span class="n">temp</span> <span class="ow">in</span> <span class="n">patients</span><span class="p">[</span><span class="s2">"temp"</span><span class="p">]:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">temp</span><span class="si">}</span><span class="s2"> °C: </span><span class="si">{</span><span class="n">describe_temperature</span><span class="p">(</span><span class="n">temp</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></code></pre></div><p class="outl">Output</p><pre class="out">38.2 °C: fever
+36.9 °C: no fever
+39.1 °C: fever</pre>
+
+<h2 id="lab-0-1-7">Finding help</h2>
+
+
+<p><strong>10.</strong> In a notebook, put <code>?</code> after a name to see its documentation, for example <code>np.mean?</code>. The online documentation for <a href="https://pandas.pydata.org/docs/">pandas</a>, <a href="https://numpy.org/doc/stable/">NumPy</a>, <a href="https://docs.scipy.org/doc/scipy/">SciPy</a>, and <a href="https://www.statsmodels.org/stable/">statsmodels</a> has more examples.</p>
+
+
+<h2 id="lab-0-1-8">Three habits from TypeScript to unlearn</h2>
+
+
+<ul>
+<li>Compare with <code>==</code>. There is no <code>===</code>, and Python does not convert types when comparing: <code>1 == "1"</code> is <code>False</code>.</li>
+<li><code>patients["age"]</code> is a column, not a value. Conditions on a column produce one <code>True</code> or <code>False</code> per row, and are combined with <code>&amp;</code> and <code>|</code>, each condition in parentheses.</li>
+<li>Numbers divide as you would expect: <code>7 / 2</code> is <code>3.5</code>. Use <code>7 // 2</code> for whole-number division.</li>
+</ul>
+

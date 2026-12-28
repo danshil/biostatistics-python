@@ -1,0 +1,10 @@
+_site/
+_browser/
+.jupyterlite.doit.db
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+node_modules/
+target/
+data/
+labs/sample_data.csv
