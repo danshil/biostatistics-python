@@ -515,7 +515,7 @@ Steps in the analysis:
 
 - Calculate $\mu_{AML}$ and $\mu_{ALL}$ for each of the predictor genes.
 - Determine the vote direction for each gene; is its expression more AML-like or ALL-like?
-- Calculate $v_1, \dots, v_{10}$, the magnitude of the deviations from the midpoint between the two means..
+- Calculate $v_1, \dots, v_{10}$, the magnitude of the deviations from the midpoint between the two means.
 - Calculate $V_{AML}$ and $V_{ALL}$ for each patient, and determine which leukemia type is predicted.
 - Assess prediction accuracy, comparing the prediction to the actual leukemia status of each patient; recall that leukemia status is known for all study patients.
 
@@ -608,12 +608,12 @@ The above code uses `for` loops and a conditional `if` statement to assign vote 
 > [!success]- Answer
 > When `i = 0` and `j = 0`, the distance between $\mu_{AML}$ and $\mu_{ALL}$ is being calculated in patient 1, for the first predictor gene. The element `test_gene_matrix.iloc[0, 0]` contains the expression level of gene 1 in patient 1; `predictor_means_aml.iloc[0]` and `predictor_means_all.iloc[0]` contain $\mu_{AML}$ and $\mu_{ALL}$ for gene 1. The two numbers calculated are stored in `dist_from_aml` and `dist_from_all`, then compared to decide the vote.
 
-**ii.** What is being calculated and stored when `i = 2` and `j = 1`?
+**ii.** What is being calculated and stored when `i = 1` and `j = 0`?
 
 > [!success]- Answer
 > When `i = 1` and `j = 0`, the distance between $\mu_{AML}$ and $\mu_{ALL}$ is being calculated in patient 2, for the first predictor gene. The element `test_gene_matrix.iloc[1, 0]` contains the expression level of gene 1 in patient 2. The values in `predictor_means_aml.iloc[0]` and `predictor_means_all.iloc[0]` remain the same, containing $\mu_{AML}$ and $\mu_{ALL}$ for gene 1.
 
-**iii.** What is being calculated and stored when `i = 1` and `j = 2`?
+**iii.** What is being calculated and stored when `i = 0` and `j = 1`?
 
 > [!success]- Answer
 > When `i = 0` and `j = 1`, the distance between $\mu_{AML}$ and $\mu_{ALL}$ is being calculated in patient 1, for the second predictor gene. The element `test_gene_matrix.iloc[0, 1]` contains the expression level of gene 2 in patient 1. The values in `predictor_means_aml.iloc[1]` and `predictor_means_all.iloc[1]` contain $\mu_{AML}$ and $\mu_{ALL}$ for gene 2.
@@ -721,7 +721,7 @@ Output:
 **a)** Briefly describe how the `for` loop to create `V_aml` and `V_all` works.
 
 > [!success]- Answer
-> The loop to create `V_aml` and `V_all` sums the deviation magnitudes, including magnitudes based on the values in the `votes` matrix, to return a value of $V_{AML}$ and $V_{ALL}$ for each patient. For example, when `i = 0`, $V_{AML}$ for patient 1 is calculated by summing the numbers in row 1 of the deviation magnitude for specific columns—only the columns for which there is a `0` in row 1 of the `votes` matrix.
+> The loop to create `V_aml` and `V_all` sums the deviation magnitudes, including magnitudes based on the values in the `votes` matrix, to return a value of $V_{AML}$ and $V_{ALL}$ for each patient. For example, when `i = 0`, $V_{AML}$ for patient 1 is calculated by summing the numbers in the first row of the deviation magnitude for specific columns—only the columns for which there is a `0` in the first row of the `votes` matrix.
 
 **b)** Briefly describe how the `for` loop and `if` statements to create `predicted_leuk_type` work.
 

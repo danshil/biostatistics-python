@@ -59,7 +59,7 @@ arenosa_sample = ...
 **2.** Print out the first five rows and first seven columns of `arenosa_sample`; briefly describe the data matrix shown. Does expression of these genes seem higher in vernalized or non-vernalized plants?
 
 > [!success]- Answer
-> The data matrix shows expression data for the first five genes in `arenosa_sample` in the six KA specimens. For these genes, expression seems higher in vernalized plants (columns 5-7).
+> The data matrix shows expression data for the first five genes in `arenosa_sample` in the six KA specimens. For these genes, expression seems higher in vernalized plants (the last three columns).
 >
 > ```python
 > arenosa_sample.iloc[:5, :7]
